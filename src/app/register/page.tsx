@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import BrandPanel from "@/components/auth/BrandPanel";
+import FormAlert from "@/components/auth/FormAlert";
 import FormField from "@/components/auth/FormField";
 import GoogleButton from "@/components/auth/GoogleButton";
 import Logo from "@/components/auth/Logo";
@@ -42,10 +43,12 @@ export default function RegisterPage() {
 
     setIsSubmitting(true);
     try {
-      // TODO: wire up to the real registration endpoint.
+      // TODO: wire up to the real registration endpoint. A "409 email
+      // already registered" response should land in this catch block so
+      // the alert below shows the message.
       await new Promise((resolve) => setTimeout(resolve, 800));
     } catch {
-      setError("Gagal mendaftar. Silakan coba lagi.");
+      setError("Email sudah terdaftar. Gunakan email lain atau masuk ke akun Anda.");
     } finally {
       setIsSubmitting(false);
     }
@@ -114,11 +117,7 @@ export default function RegisterPage() {
               onChange={(event) => setConfirmPassword(event.target.value)}
             />
 
-            {error ? (
-              <div role="alert" className="text-[13px] font-medium text-[#dc2626]">
-                {error}
-              </div>
-            ) : null}
+            {error ? <FormAlert variant="error">{error}</FormAlert> : null}
 
             <button
               type="submit"

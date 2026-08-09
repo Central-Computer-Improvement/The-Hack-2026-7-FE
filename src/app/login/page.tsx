@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import BrandPanel from "@/components/auth/BrandPanel";
+import FormAlert from "@/components/auth/FormAlert";
 import FormField from "@/components/auth/FormField";
 import GoogleButton from "@/components/auth/GoogleButton";
 import Logo from "@/components/auth/Logo";
@@ -31,10 +32,12 @@ export default function LoginPage() {
 
     setIsSubmitting(true);
     try {
-      // TODO: wire up to the real authentication endpoint.
+      // TODO: wire up to the real authentication endpoint. A 401/invalid-
+      // credentials response should land in this catch block so the alert
+      // below shows "Email atau kata sandi salah."
       await new Promise((resolve) => setTimeout(resolve, 800));
     } catch {
-      setError("Gagal masuk. Silakan coba lagi.");
+      setError("Email atau kata sandi salah. Silakan coba lagi.");
     } finally {
       setIsSubmitting(false);
     }
@@ -89,11 +92,7 @@ export default function LoginPage() {
               </Link>
             </div>
 
-            {error ? (
-              <div role="alert" className="text-[13px] font-medium text-[#dc2626]">
-                {error}
-              </div>
-            ) : null}
+            {error ? <FormAlert variant="error">{error}</FormAlert> : null}
 
             <button
               type="submit"
