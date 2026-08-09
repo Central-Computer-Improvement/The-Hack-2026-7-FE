@@ -1,4 +1,5 @@
 import Image from "next/image";
+import RevealText from "@/components/auth/RevealText";
 
 export default function BrandPanel({
   heading,
@@ -13,11 +14,25 @@ export default function BrandPanel({
       style={{ backgroundImage: "linear-gradient(160deg, #22c9e8 0%, #0e7490 100%)" }}
     >
       <div className="relative z-10">
-        <h2 className="max-w-sm text-[32px] leading-tight font-bold text-white">{heading}</h2>
-        <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-white/80">{description}</p>
+        <RevealText
+          as="h2"
+          text={heading}
+          delay={100}
+          stagger={50}
+          className="max-w-sm text-balance text-[36px] leading-[1.15] font-bold tracking-tight text-white"
+        />
+        <p
+          className="auth-fade-up mt-4 max-w-sm text-[16px] leading-relaxed text-white/80"
+          style={{ animationDelay: "480ms" }}
+        >
+          {description}
+        </p>
       </div>
 
-      <div className="relative z-10 flex flex-1 items-center justify-center">
+      <div
+        className="auth-fade-scale relative z-10 flex flex-1 items-center justify-center"
+        style={{ animationDelay: "620ms" }}
+      >
         <Image
           src="/images/desk-illustration.png"
           alt="Ilustrasi seseorang bekerja di meja dengan laptop"
@@ -28,7 +43,10 @@ export default function BrandPanel({
         />
       </div>
 
-      <p className="relative z-10 text-xs text-white/60">
+      <p
+        className="auth-fade-up relative z-10 text-[13px] tracking-wide text-white/60"
+        style={{ animationDelay: "780ms" }}
+      >
         © {new Date().getFullYear()} GraduMate. Semua hak dilindungi.
       </p>
     </div>

@@ -1,7 +1,7 @@
 export default function Logo({ className = "" }: { className?: string }) {
   return (
     <div
-      className={`text-2xl leading-none font-extrabold font-[family-name:var(--font-plus-jakarta)] ${className}`}
+      className={`text-2xl leading-none font-extrabold tracking-tight font-[family-name:var(--font-plus-jakarta)] ${className}`}
     >
       <span className="text-[#333333]">Gradu</span>
       <span
