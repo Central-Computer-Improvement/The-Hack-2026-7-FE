@@ -7,6 +7,7 @@ import FormAlert from "@/components/auth/FormAlert";
 import FormField from "@/components/auth/FormField";
 import GoogleButton from "@/components/auth/GoogleButton";
 import Logo from "@/components/auth/Logo";
+import PasswordField from "@/components/auth/PasswordField";
 import RevealText from "@/components/auth/RevealText";
 import { inter, plusJakartaSans } from "@/lib/fonts";
 
@@ -49,8 +50,8 @@ export default function LoginPage() {
       className={`${inter.variable} ${plusJakartaSans.variable} flex min-h-screen w-full bg-white font-[family-name:var(--font-inter)]`}
     >
       <BrandPanel
-        heading="Halo, GraduMate! 👋"
-        description="Kelola progres tugas akhir, bimbingan, dan jadwal sidang kamu dalam satu tempat — praktis dan hemat waktu."
+        heading="Halo, GraduMate!"
+        description="Kelola progres tugas akhir, bimbingan, dan jadwal sidang kamu dalam satu tempat yang praktis dan hemat waktu."
       />
 
       <div className="flex w-full flex-col justify-center bg-white px-8 py-16 sm:px-16 lg:w-[42%] lg:px-14">
@@ -62,7 +63,7 @@ export default function LoginPage() {
             text="Masuk ke GraduMate"
             delay={60}
             stagger={45}
-            className="mb-2 text-balance text-[30px] leading-[1.2] font-bold tracking-tight text-[#101418]"
+            className="mb-2 text-balance text-[30px] leading-[1.2] font-bold text-[#101418]"
           />
           <p className="auth-fade-up mb-9 text-[15px] leading-relaxed text-[#667085]" style={{ animationDelay: "260ms" }}>
             Selamat datang kembali, silakan masukkan detail Anda.
@@ -83,11 +84,10 @@ export default function LoginPage() {
             </div>
 
             <div className="auth-fade-up flex flex-col gap-3" style={{ animationDelay: "380ms" }}>
-              <FormField
+              <PasswordField
                 id="password"
                 name="password"
                 label="Kata Sandi"
-                type="password"
                 autoComplete="current-password"
                 placeholder="••••••••"
                 value={password}
@@ -115,7 +115,7 @@ export default function LoginPage() {
 
           <div className="auth-fade-up my-6 flex items-center gap-3" style={{ animationDelay: "500ms" }}>
             <div className="h-px flex-1 bg-[#e5e7eb]" />
-            <div className="text-[11px] font-semibold tracking-[0.08em] text-[#9ca3af] uppercase">atau</div>
+            <div className="text-xs font-medium text-[#9ca3af]">atau</div>
             <div className="h-px flex-1 bg-[#e5e7eb]" />
           </div>
 
