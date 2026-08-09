@@ -19,7 +19,7 @@ export default function BrandPanel({
           text={heading}
           delay={100}
           stagger={50}
-          className="max-w-sm text-balance text-[36px] leading-[1.15] font-bold tracking-tight text-white"
+          className="max-w-sm text-balance text-[36px] leading-[1.15] font-bold text-white"
         />
         <p
           className="auth-fade-up mt-4 max-w-sm text-[16px] leading-relaxed text-white/80"
@@ -38,13 +38,13 @@ export default function BrandPanel({
           alt="Ilustrasi seseorang bekerja di meja dengan laptop"
           width={1180}
           height={1180}
-          className="h-full max-h-[480px] w-full max-w-[480px] object-contain"
+          className="h-full max-h-[600px] w-full max-w-[600px] object-contain"
           priority
         />
       </div>
 
       <p
-        className="auth-fade-up relative z-10 text-[13px] tracking-wide text-white/60"
+        className="auth-fade-up relative z-10 text-[13px] text-white/60"
         style={{ animationDelay: "780ms" }}
       >
         © {new Date().getFullYear()} GraduMate. Semua hak dilindungi.
