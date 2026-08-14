@@ -62,7 +62,7 @@ export default function RegisterPage() {
     >
       <BrandPanel
         heading="Gabung bersama GraduMate"
-        description="Satu akun untuk memantau progres tugas akhir, bimbingan, dan jadwal sidang, sekaligus mulai perjalanan kelulusanmu di sini."
+        description="Satu akun untuk menjelajahi lowongan kerja terbaik bagi fresh graduate dan memulai langkah awal karirmu di sini."
       />
 
       <div className="flex w-full flex-col justify-center bg-white px-8 py-16 sm:px-16 lg:w-[42%] lg:px-14">
@@ -77,7 +77,7 @@ export default function RegisterPage() {
             className="mb-2 text-balance text-[30px] leading-[1.2] font-bold text-[#101418]"
           />
           <p className="auth-fade-up mb-9 text-[15px] leading-relaxed text-[#667085]" style={{ animationDelay: "260ms" }}>
-            Buat akun baru untuk mulai mengelola progres tugas akhirmu.
+            Buat akun baru untuk mulai mencari peluang karir impianmu.
           </p>
 
           <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
