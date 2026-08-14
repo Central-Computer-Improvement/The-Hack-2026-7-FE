@@ -51,7 +51,7 @@ export default function LoginPage() {
     >
       <BrandPanel
         heading="Halo, GraduMate!"
-        description="Kelola progres tugas akhir, bimbingan, dan jadwal sidang kamu dalam satu tempat yang praktis dan hemat waktu."
+        description="Temukan peluang karir yang tepat untuk fresh graduate, semua dalam satu platform yang praktis dan hemat waktu."
       />
 
       <div className="flex w-full flex-col justify-center bg-white px-8 py-16 sm:px-16 lg:w-[42%] lg:px-14">

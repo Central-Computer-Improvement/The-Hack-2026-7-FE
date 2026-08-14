@@ -9,7 +9,7 @@ export default function GoogleButton({
     <button
       type="button"
       onClick={onClick}
-      className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-[10px] border-[1.5px] border-[#e5e7eb] px-5 py-3 text-sm font-semibold text-[#374151] transition-colors hover:bg-[#f9fafb]"
+      className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-[10px] border-[1.5px] border-[#d1d5db] px-5 py-3 text-sm font-semibold text-[#374151] transition-colors hover:bg-[#f9fafb]"
     >
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
         <path
