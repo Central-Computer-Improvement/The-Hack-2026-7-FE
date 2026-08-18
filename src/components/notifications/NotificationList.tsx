@@ -47,39 +47,49 @@ export default function NotificationList() {
     }
 
     return (
-        <div className="flex flex-1 flex-col overflow-hidden rounded-3xl">
+        <div className="flex flex-1 flex-col gap-4">
+            <div className="flex items-center justify-between px-1">
+                <h1 className="text-xl font-bold text-white drop-shadow-sm">Notifikasi</h1>
+            </div>
+
             <NotificationTabs active={activeTab} onChange={setActiveTab} />
 
-            <div className="mt-4 flex-1 overflow-y-auto rounded-2xl bg-white">
-                {isLoading && (
-                    <div className="flex flex-col gap-3 p-6">
-                        {[...Array(3)].map((_, i) => (
-                            <div key={i} className="h-16 animate-pulse rounded-xl bg-gray-100" />
+            <div className="flex-1 overflow-hidden rounded-2xl bg-white shadow-sm">
+                <div className="h-full overflow-y-auto">
+                    {isLoading && (
+                        <div className="flex flex-col gap-3 p-6">
+                            {[...Array(3)].map((_, i) => (
+                                <div key={i} className="h-16 animate-pulse rounded-xl bg-gray-100" />
+                            ))}
+                        </div>
+                    )}
+
+                    {!isLoading && error && (
+                        <p className="p-6 text-center text-sm text-red-500">{error}</p>
+                    )}
+
+                    {!isLoading && !error && notifications.length === 0 && (
+                        <div className="flex h-full flex-col items-center justify-center gap-2 p-10 text-center">
+                            <span className="text-3xl">🔔</span>
+                            <p className="text-gray-400">Belum ada notifikasi.</p>
+                        </div>
+                    )}
+
+                    {!isLoading &&
+                        !error &&
+                        notifications.map((notif) => (
+                            <NotificationItem
+                                key={notif.id}
+                                name={notif.actor.name}
+                                avatarUrl={notif.actor.avatarUrl}
+                                message={notif.message}
+                                isRead={notif.isRead}
+                                createdAt={notif.createdAt}
+                                category={notif.category}
+                                onClick={() => handleItemClick(notif)}
+                            />
                         ))}
-                    </div>
-                )}
-
-                {!isLoading && error && (
-                    <p className="p-6 text-center text-sm text-red-500">{error}</p>
-                )}
-
-                {!isLoading && !error && notifications.length === 0 && (
-                    <p className="p-10 text-center text-gray-400">Belum ada notifikasi.</p>
-                )}
-
-                {!isLoading &&
-                    !error &&
-                    notifications.map((notif) => (
-                        <NotificationItem
-                            key={notif.id}
-                            name={notif.actor.name}
-                            avatarUrl={notif.actor.avatarUrl}
-                            message={notif.message}
-                            isRead={notif.isRead}
-                            createdAt={notif.createdAt}
-                            onClick={() => handleItemClick(notif)}
-                        />
-                    ))}
+                </div>
             </div>
         </div>
     );
