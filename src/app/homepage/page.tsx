@@ -1,23 +1,48 @@
 "use client";
 
+import { useEffect, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
 import CategoryFilterBar from "@/components/layout/CategoryFilterBar";
 import Navbar from "@/components/layout/Navbar";
 import HeroSection from "@/components/home/HeroSection";
 import PromoBanners from "@/components/home/PromoBanners";
 import { inter, plusJakartaSans } from "@/lib/fonts";
+import { getStoredUser, type AuthUser } from "@/lib/api";
 
-// TODO: replace with the logged-in user's real session data once auth is wired up.
-// This page assumes the visitor is already authenticated and has filled in their
-// profile — that's what makes "Rekomendasi Karir Sesuai Profil" meaningful. Until
-// then it's stubbed with a demo user so the page renders.
-const DEMO_USER = { name: "Keanu Pratama", avatarUrl: undefined };
+function subscribeToSession() {
+  // The session is only ever written from this same tab (login/register), so
+  // there's nothing external to subscribe to yet — this just satisfies the
+  // useSyncExternalStore contract.
+  return () => {};
+}
+
+function getServerSnapshot(): AuthUser | null {
+  return null;
+}
 
 export default function Homepage() {
+  const router = useRouter();
+  // This page assumes the visitor is already authenticated — that's what makes
+  // "Rekomendasi Karir Sesuai Profil" meaningful. useSyncExternalStore keeps the
+  // SSR/hydration pass consistent (always "logged out") and picks up the real
+  // localStorage session right after hydrating, without setState-in-effect.
+  const user = useSyncExternalStore(subscribeToSession, getStoredUser, getServerSnapshot);
+
+  useEffect(() => {
+    if (!user) {
+      router.replace("/login");
+    }
+  }, [user, router]);
+
+  if (!user) {
+    return null;
+  }
+
   return (
     <div
       className={`${inter.variable} ${plusJakartaSans.variable} flex min-h-screen flex-col bg-[#f9fafb] font-[family-name:var(--font-inter)]`}
     >
-      <Navbar user={DEMO_USER} notificationCount={0} />
+      <Navbar user={{ name: user.name }} notificationCount={0} />
       {/* Page-specific: only the job/course listing page needs this, so it's
           composed here rather than baked into Navbar itself. */}
       <CategoryFilterBar />

@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import BrandPanel from "@/components/auth/BrandPanel";
 import FormAlert from "@/components/auth/FormAlert";
 import FormField from "@/components/auth/FormField";
@@ -10,11 +11,13 @@ import Logo from "@/components/auth/Logo";
 import PasswordField from "@/components/auth/PasswordField";
 import RevealText from "@/components/auth/RevealText";
 import { inter, plusJakartaSans } from "@/lib/fonts";
+import { ApiError, register, setStoredUser, setToken } from "@/lib/api";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_LENGTH = 8;
 
 export default function RegisterPage() {
+  const router = useRouter();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -45,12 +48,18 @@ export default function RegisterPage() {
 
     setIsSubmitting(true);
     try {
-      // TODO: wire up to the real registration endpoint. A "409 email
-      // already registered" response should land in this catch block so
-      // the alert below shows the message.
-      await new Promise((resolve) => setTimeout(resolve, 800));
-    } catch {
-      setError("Email sudah terdaftar. Gunakan email lain atau masuk ke akun Anda.");
+      const { token, user } = await register(fullName, email, password);
+      setToken(token);
+      setStoredUser(user);
+      router.push("/homepage");
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 409) {
+        setError("Email sudah terdaftar. Gunakan email lain atau masuk ke akun Anda.");
+      } else if (err instanceof ApiError) {
+        setError(err.message);
+      } else {
+        setError("Terjadi kesalahan. Silakan coba lagi.");
+      }
     } finally {
       setIsSubmitting(false);
     }
