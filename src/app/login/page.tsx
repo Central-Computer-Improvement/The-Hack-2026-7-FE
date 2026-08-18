@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import BrandPanel from "@/components/auth/BrandPanel";
 import FormAlert from "@/components/auth/FormAlert";
 import FormField from "@/components/auth/FormField";
@@ -10,10 +11,12 @@ import Logo from "@/components/auth/Logo";
 import PasswordField from "@/components/auth/PasswordField";
 import RevealText from "@/components/auth/RevealText";
 import { inter, plusJakartaSans } from "@/lib/fonts";
+import { ApiError, login, setStoredUser, setToken } from "@/lib/api";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function LoginPage() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -34,12 +37,18 @@ export default function LoginPage() {
 
     setIsSubmitting(true);
     try {
-      // TODO: wire up to the real authentication endpoint. A 401/invalid-
-      // credentials response should land in this catch block so the alert
-      // below shows "Email atau kata sandi salah."
-      await new Promise((resolve) => setTimeout(resolve, 800));
-    } catch {
-      setError("Email atau kata sandi salah. Silakan coba lagi.");
+      const { token, user } = await login(email, password);
+      setToken(token);
+      setStoredUser(user);
+      router.push("/homepage");
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        setError("Email atau kata sandi salah. Silakan coba lagi.");
+      } else if (err instanceof ApiError) {
+        setError(err.message);
+      } else {
+        setError("Terjadi kesalahan. Silakan coba lagi.");
+      }
     } finally {
       setIsSubmitting(false);
     }
