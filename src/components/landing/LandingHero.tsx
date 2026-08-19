@@ -125,7 +125,7 @@ export default function LandingHero({
   const showExampleHint = query.length === 0;
 
   return (
-    <div className={`rounded-xl border border-[#d1d5db] bg-white ${className}`}>
+    <div className={`overflow-hidden rounded-xl border border-[#d1d5db] bg-white ${className}`}>
       <div className="flex flex-col lg:flex-row">
         <div className="flex flex-1 flex-col p-6 pb-4 sm:p-8 sm:pb-6 lg:p-12 lg:pb-8 lg:pr-10">
           <motion.h1
@@ -217,7 +217,9 @@ export default function LandingHero({
             <span className="mt-3 block text-[22px] font-medium">&mdash; Anonim</span>
           </blockquote>
 
-          <div className="relative mt-8 flex flex-1 items-end justify-center lg:static">
+          {/* Decorative illustration only — hidden below lg since it just eats
+              vertical space in the stacked mobile/tablet layout. */}
+          <div className="relative mt-8 hidden flex-1 items-end justify-center lg:static lg:flex">
             <div className="lg:absolute lg:right-[-60px] lg:bottom-0 lg:w-[100%] lg:max-w-[350px]">
               <Image
                 src="/images/orangsantai.png"

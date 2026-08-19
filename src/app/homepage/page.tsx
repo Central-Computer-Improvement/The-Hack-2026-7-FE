@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import CategoryFilterBar from "@/components/layout/CategoryFilterBar";
 import Navbar from "@/components/layout/Navbar";
@@ -27,14 +27,22 @@ export default function Homepage() {
   // SSR/hydration pass consistent (always "logged out") and picks up the real
   // localStorage session right after hydrating, without setState-in-effect.
   const user = useSyncExternalStore(subscribeToSession, getStoredUser, getServerSnapshot);
+  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
-    if (!user) {
+    const timer = setTimeout(() => setIsMounted(true), 0);
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (isMounted && !user) {
       router.replace("/login");
     }
-  }, [user, router]);
+  }, [isMounted, user, router]);
 
-  if (!user) {
+  // Don't render until we have mounted and have a user, to prevent hydration mismatches
+  // and flashing content.
+  if (!isMounted || !user) {
     return null;
   }
 
@@ -47,7 +55,7 @@ export default function Homepage() {
           composed here rather than baked into Navbar itself. */}
       <CategoryFilterBar />
 
-      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 pt-12 pb-8 sm:px-6 sm:pt-16 lg:px-8">
+      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 pt-6 pb-8 sm:px-6 sm:pt-8 lg:px-8">
         <PromoBanners className="mx-4 lg:mx-20" />
         <HeroSection />
       </main>

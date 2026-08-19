@@ -1,5 +1,6 @@
+import { type MouseEvent } from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import JobCard, { type JobRecommendation } from "./JobCard";
 
 const DEFAULT_RECOMMENDATIONS: JobRecommendation[] = [
@@ -26,11 +27,57 @@ const DEFAULT_RECOMMENDATIONS: JobRecommendation[] = [
   },
 ];
 
-/** Stagger container for the job-card row — children read `cardVariants` from `JobCard`. */
+/** Stagger container for the job-card row. */
 const cardRowVariants = {
   hidden: {},
   visible: { transition: { staggerChildren: 0.12, delayChildren: 0.3 } },
 };
+
+/** Per-card entrance variant — `JobCard` itself is a static (non-animated) component. */
+const cardItemVariants = {
+  hidden: { opacity: 0, y: 24 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: "easeOut" as const } },
+};
+
+const tiltSpringConfig = { stiffness: 250, damping: 20, mass: 0.5 };
+
+/**
+ * Wraps a static `JobCard` with entrance stagger + cursor-tilt/hover-lift —
+ * animation lives here (homepage-only) rather than inside `JobCard` itself,
+ * so `/manajemen-lowongan` (which renders `JobCard` directly) stays fully
+ * static.
+ */
+function AnimatedJobCard({ item }: { item: JobRecommendation }) {
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const rotateX = useSpring(useTransform(y, [-0.5, 0.5], [8, -8]), tiltSpringConfig);
+  const rotateY = useSpring(useTransform(x, [-0.5, 0.5], [-8, 8]), tiltSpringConfig);
+
+  function handleMouseMove(event: MouseEvent<HTMLDivElement>) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    x.set((event.clientX - rect.left) / rect.width - 0.5);
+    y.set((event.clientY - rect.top) / rect.height - 0.5);
+  }
+
+  function handleMouseLeave() {
+    x.set(0);
+    y.set(0);
+  }
+
+  return (
+    <motion.div
+      variants={cardItemVariants}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      whileHover={{ y: -6 }}
+      style={{ rotateX, rotateY, transformPerspective: 700 }}
+      transition={{ type: "spring", stiffness: 300, damping: 20 }}
+      className="flex flex-1"
+    >
+      <JobCard {...item} />
+    </motion.div>
+  );
+}
 
 /** The main hero card: headline + career recommendations, paired with a quote panel. */
 export default function HeroSection({
@@ -90,7 +137,7 @@ export default function HeroSection({
             className="relative z-10 mt-3 flex flex-col gap-4 sm:flex-row lg:-mr-[60px] lg:-mb-[60px]"
           >
             {recommendations.map((item) => (
-              <JobCard key={item.title} {...item} />
+              <AnimatedJobCard key={item.title} item={item} />
             ))}
           </motion.div>
         </div>
@@ -110,7 +157,9 @@ export default function HeroSection({
             &ldquo;{quote}&rdquo; <cite className="text-white/70 not-italic">— {quoteAttribution}</cite>
           </motion.blockquote>
 
-          <div className="relative mt-8 flex flex-1 items-end justify-center lg:static">
+          {/* Decorative illustration only — hidden below lg since it just eats
+              vertical space in the stacked mobile/tablet layout. */}
+          <div className="relative mt-8 hidden flex-1 items-end justify-center lg:static lg:flex">
             <div className="lg:absolute lg:right-[-60px] lg:bottom-0 lg:w-[100%] lg:max-w-[350px]">
               <Image
                 src="/images/orangsantai.png"
