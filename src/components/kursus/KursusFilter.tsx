@@ -145,10 +145,10 @@ export default function KursusFilter({
             <motion.div
               key={key}
               layout
-              initial={{ opacity: 0, scale: 0.3 }}
+              initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.3, transition: { duration: 0.15 } }}
-              transition={{ type: "spring", bounce: 0.55, duration: 0.55 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              transition={{ duration: 0.18, ease: "easeOut" }}
               className="relative flex h-[38px] items-center gap-1 rounded-full bg-[#38bdf8] py-0 pr-2 pl-4 text-[12px] leading-[15px] font-semibold text-[#fafafa]"
             >
               <button
