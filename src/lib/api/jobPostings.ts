@@ -1,4 +1,5 @@
 import { JobPostingFormData } from "@/types/jobPosting";
+import { getToken } from "@/lib/api";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api";
 
@@ -23,9 +24,13 @@ export async function submitJobPosting(data: JobPostingFormData): Promise<{ id: 
     if (data.video) payload.append("video", data.video);
     data.supportingDocuments.forEach((file) => payload.append("supportingDocuments", file));
 
+    const token = getToken();
     const res = await fetch(`${API_BASE_URL}/job-postings`, {
         method: "POST",
-        credentials: "include",
+        // No Content-Type here on purpose — the browser sets
+        // multipart/form-data with the right boundary for FormData bodies;
+        // forcing one (as apiFetch's JSON default would) breaks the upload.
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
         body: payload,
     });
 

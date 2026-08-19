@@ -19,6 +19,7 @@ export default function NotificationTabs({ active, onChange }: NotificationTabsP
                 return (
                     <button
                         key={tab.key}
+                        type="button"
                         onClick={() => onChange(tab.key)}
                         className={`flex-1 rounded-xl py-2.5 text-sm font-semibold transition-all duration-200 active:scale-95 sm:text-base
               ${isActive

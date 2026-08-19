@@ -41,7 +41,10 @@ export class ApiError extends Error {
   }
 }
 
-async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
+/** Exported so other `lib/api/*.ts` clients (notifications, job postings, …)
+ * share the same base URL / Bearer-token / error-handling instead of each
+ * hand-rolling its own fetch wrapper with a different auth mechanism. */
+export async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`${API_BASE_URL}${path}`, {
