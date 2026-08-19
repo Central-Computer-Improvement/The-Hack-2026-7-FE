@@ -58,6 +58,10 @@ export interface Application {
     applied_date: string;
     created_at: string;
     updated_at: string;
-    /** Present on index/show — the controller eager-loads `jobPosting.company`. */
-    jobPosting?: JobPosting;
+    /**
+     * Present on index/show — the controller eager-loads `jobPosting.company`.
+     * Note the snake_case key: Eloquent serializes the `jobPosting()` relation
+     * as `job_posting`, not as the method name.
+     */
+    job_posting?: JobPosting;
 }

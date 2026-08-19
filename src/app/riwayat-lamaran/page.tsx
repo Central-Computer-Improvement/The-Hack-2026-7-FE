@@ -136,12 +136,12 @@ export default function RiwayatLamaranPage() {
 
                       <div className="min-w-0">
                         <h3 className="truncate text-lg font-semibold text-[#12161c]">
-                          {app.jobPosting?.title ?? "Lowongan tidak tersedia"}
+                          {app.job_posting?.title ?? "Lowongan tidak tersedia"}
                         </h3>
                         <p className="mt-0.5 truncate text-[13px] text-[#667085]">
-                          {app.jobPosting?.company?.company_name ?? "—"}
-                          {app.jobPosting ? ` · ${EMPLOYMENT_TYPE_LABEL[app.jobPosting.employment_type]}` : ""}
-                          {app.jobPosting?.location ? ` · ${app.jobPosting.location}` : ""}
+                          {app.job_posting?.company?.company_name ?? "—"}
+                          {app.job_posting ? ` · ${EMPLOYMENT_TYPE_LABEL[app.job_posting.employment_type]}` : ""}
+                          {app.job_posting?.location ? ` · ${app.job_posting.location}` : ""}
                         </p>
                         <p className="mt-1 text-[12px] text-[#9ca3af]">Dilamar pada {formatDate(app.applied_date)}</p>
                       </div>

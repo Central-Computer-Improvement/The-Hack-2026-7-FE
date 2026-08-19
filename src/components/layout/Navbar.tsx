@@ -75,7 +75,7 @@ export default function Navbar({
   user = null,
   notificationCount = 0,
   homeHref = "/",
-  messagesHref = "/messages",
+  messagesHref = "/pesan",
   notificationsHref = "/notifications",
   dashboardHref = "/dashboard",
   profileHref,
