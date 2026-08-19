@@ -1,42 +1,65 @@
-import { JobPostingFormData } from "@/types/jobPosting";
-import { getToken } from "@/lib/api";
+import { apiFetch } from "@/lib/api";
+import type { EmploymentType, JobPosting } from "@/types/application";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api";
+/** Laravel's paginator envelope. */
+interface Paginated<T> {
+    current_page: number;
+    data: T[];
+    last_page: number;
+    per_page: number;
+    total: number;
+}
 
-export async function submitJobPosting(data: JobPostingFormData): Promise<{ id: string }> {
-    const payload = new FormData();
+export interface JobPostingQuery {
+    search?: string;
+    location?: string;
+    employment_type?: EmploymentType;
+}
 
-    payload.append("title", data.title);
-    payload.append("categories", JSON.stringify(data.categories));
-    payload.append("relatedDegrees", JSON.stringify(data.relatedDegrees));
-    payload.append("searchTags", JSON.stringify(data.searchTags));
-    payload.append("workType", data.workType ?? "");
-    payload.append("workMode", data.workMode ?? "");
-    payload.append("salaryCurrency", data.salaryCurrency);
-    payload.append("salaryAmount", data.salaryAmount);
-    payload.append("salaryPeriod", data.salaryPeriod);
-    payload.append("benefits", JSON.stringify(data.benefits));
-    payload.append("businessEmail", data.businessEmail);
-    payload.append("workAddress", data.workAddress);
-    payload.append("requirements", JSON.stringify(data.requirements.map((r) => r.text)));
+/**
+ * Public listing — `GET /job-postings` sits outside the jwt middleware group,
+ * so this works logged out too. Only `search`, `location` and
+ * `employment_type` are honoured; the backend has no category or work-mode
+ * columns to filter on.
+ */
+export async function getJobPostings(query: JobPostingQuery = {}): Promise<JobPosting[]> {
+    const params = new URLSearchParams();
+    if (query.search?.trim()) params.set("search", query.search.trim());
+    if (query.location) params.set("location", query.location);
+    if (query.employment_type) params.set("employment_type", query.employment_type);
 
-    data.bannerImages.forEach((file) => payload.append("bannerImages", file));
-    if (data.video) payload.append("video", data.video);
-    data.supportingDocuments.forEach((file) => payload.append("supportingDocuments", file));
-
-    const token = getToken();
-    const res = await fetch(`${API_BASE_URL}/job-postings`, {
-        method: "POST",
-        // No Content-Type here on purpose — the browser sets
-        // multipart/form-data with the right boundary for FormData bodies;
-        // forcing one (as apiFetch's JSON default would) breaks the upload.
-        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-        body: payload,
+    const qs = params.toString();
+    const { data } = await apiFetch<{ data: Paginated<JobPosting> }>(`/job-postings${qs ? `?${qs}` : ""}`, {
+        method: "GET",
+        cache: "no-store",
     });
+    return data.data;
+}
 
-    if (!res.ok) {
-        throw new Error(`Gagal menyimpan lowongan (status ${res.status})`);
-    }
+export async function getJobPosting(id: number | string): Promise<JobPosting> {
+    const { data } = await apiFetch<{ data: JobPosting }>(`/job-postings/${id}`, {
+        method: "GET",
+        cache: "no-store",
+    });
+    return data;
+}
 
-    return res.json();
+/** Exactly the fields `JobPostingController@store` validates — nothing else is stored. */
+export interface JobPostingPayload {
+    company_id: number;
+    title: string;
+    description: string;
+    location: string;
+    salary: number;
+    employment_type: EmploymentType;
+    /** YYYY-MM-DD */
+    closing_date: string;
+}
+
+export async function createJobPosting(payload: JobPostingPayload): Promise<JobPosting> {
+    const { data } = await apiFetch<{ data: JobPosting }>("/job-postings", {
+        method: "POST",
+        body: JSON.stringify(payload),
+    });
+    return data;
 }
