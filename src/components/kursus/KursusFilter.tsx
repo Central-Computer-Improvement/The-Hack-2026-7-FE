@@ -95,59 +95,73 @@ export default function KursusFilter({
   return (
     <div ref={rootRef} className="flex flex-wrap items-center justify-between gap-2.5">
       <div className="flex flex-wrap items-center gap-2.5">
-        {/* Plus Button — pick which filter to add */}
-        <div className="relative">
-          <button
-            type="button"
-            aria-label="Tambah filter"
-            title="Tambah filter"
-            aria-expanded={addOpen}
-            aria-haspopup="menu"
-            onClick={() => setAddOpen((value) => !value)}
-            className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full border border-[#a6a6a6] text-[#a6a6a6] transition-colors hover:bg-gray-50"
-          >
-            <span className="text-xl leading-none">+</span>
-          </button>
-
-          {addOpen ? (
-            <div
-              role="menu"
-              className="absolute top-[calc(100%+8px)] left-0 z-20 w-[200px] overflow-hidden rounded-[14px] border border-[#e5e7eb] bg-white py-1.5 shadow-lg shadow-black/5"
-            >
-              {availableToAdd.length === 0 ? (
-                <p className="px-4 py-2.5 text-[13px] whitespace-nowrap text-[#9ca3af]">
-                  Semua filter sudah ditambahkan
-                </p>
-              ) : (
-                availableToAdd.map((key) => (
-                  <button
-                    key={key}
-                    type="button"
-                    role="menuitem"
-                    onClick={() => addFilter(key)}
-                    className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-[13.5px] whitespace-nowrap text-[#374151] transition-colors hover:bg-[#f3f4f6]"
-                  >
-                    <span>{FIELD_CONFIG[key].addLabel}</span>
-                    <span className="text-[15px] leading-none text-[#9ca3af]">+</span>
-                  </button>
-                ))
-              )}
-            </div>
-          ) : null}
+        {/* Plus Button — pick which filter to add. Morphs from the round
+            trigger into the menu panel (same shared layoutId, only one of
+            the two is ever mounted) instead of a panel just fading in next
+            to it — a small "Dynamic Island"-style shape transition. */}
+        <div className="relative h-[38px] w-[38px]">
+          <AnimatePresence initial={false}>
+            {!addOpen ? (
+              <motion.button
+                key="trigger"
+                layoutId="add-filter-shape"
+                type="button"
+                aria-label="Tambah filter"
+                title="Tambah filter"
+                aria-expanded={false}
+                aria-haspopup="menu"
+                onClick={() => setAddOpen(true)}
+                transition={{ type: "spring", bounce: 0.28, duration: 0.4 }}
+                className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full border border-[#a6a6a6] text-[#a6a6a6] transition-colors hover:bg-gray-50"
+              >
+                <span className="text-xl leading-none">+</span>
+              </motion.button>
+            ) : (
+              <motion.div
+                key="panel"
+                layoutId="add-filter-shape"
+                role="menu"
+                transition={{ type: "spring", bounce: 0.28, duration: 0.4 }}
+                className="absolute top-0 left-0 z-20 w-[200px] overflow-hidden rounded-[14px] border border-[#e5e7eb] bg-white py-1.5 shadow-lg shadow-black/5"
+              >
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15, duration: 0.15 }}>
+                  {availableToAdd.length === 0 ? (
+                    <p className="px-4 py-2.5 text-[13px] whitespace-nowrap text-[#9ca3af]">
+                      Semua filter sudah ditambahkan
+                    </p>
+                  ) : (
+                    availableToAdd.map((key) => (
+                      <button
+                        key={key}
+                        type="button"
+                        role="menuitem"
+                        onClick={() => addFilter(key)}
+                        className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-[13.5px] whitespace-nowrap text-[#374151] transition-colors hover:bg-[#f3f4f6]"
+                      >
+                        <span>{FIELD_CONFIG[key].addLabel}</span>
+                        <span className="text-[15px] leading-none text-[#9ca3af]">+</span>
+                      </button>
+                    ))
+                  )}
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         {/* Filter Pills — only the ones added via "+" (or auto-added for category) */}
-        <AnimatePresence initial={false}>
+        <AnimatePresence initial={false} mode="popLayout">
           {FIELD_ORDER.filter((key) => activeKeys.includes(key)).map((key) => {
           const config = FIELD_CONFIG[key];
           const isOpen = openKey === key;
           return (
             <motion.div
               key={key}
-              initial={{ opacity: 0, scale: 0.9 }}
+              layout="position"
+              initial={{ opacity: 0, scale: 0.85 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ duration: 0.18, ease: "easeOut" }}
+              exit={{ opacity: 0, scale: 0.85, transition: { duration: 0.12, ease: "easeIn" } }}
+              transition={{ type: "spring", bounce: 0.4, duration: 0.35 }}
               className="relative flex h-[38px] items-center gap-1 rounded-full bg-[#38bdf8] py-0 pr-2 pl-4 text-[12px] leading-[15px] font-semibold text-[#fafafa]"
             >
               <button
@@ -173,35 +187,42 @@ export default function KursusFilter({
                 ×
               </button>
 
-              {isOpen ? (
-                <div
-                  role="listbox"
-                  className="absolute top-[calc(100%+8px)] left-0 z-20 min-w-[220px] rounded-[14px] border border-[#e5e7eb] bg-white p-1.5 text-left font-normal shadow-lg shadow-black/5"
-                >
-                  {config.options.map((option) => {
-                    const isSelected = option === filters[key];
-                    return (
-                      <button
-                        key={option}
-                        type="button"
-                        role="option"
-                        aria-selected={isSelected}
-                        onClick={() => {
-                          onChange({ ...filters, [key]: option });
-                          setOpenKey(null);
-                        }}
-                        className={`block w-full rounded-[8px] px-3 py-2 text-left text-[13.5px] transition-colors ${
-                          isSelected
-                            ? "bg-[#e0f2fe] font-semibold text-[#0C7FF2]"
-                            : "text-[#374151] hover:bg-[#f3f4f6]"
-                        }`}
-                      >
-                        {option}
-                      </button>
-                    );
-                  })}
-                </div>
-              ) : null}
+              <AnimatePresence>
+                {isOpen ? (
+                  <motion.div
+                    role="listbox"
+                    initial={{ opacity: 0, scale: 0.85 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.85, transition: { duration: 0.12, ease: "easeIn" } }}
+                    transition={{ type: "spring", bounce: 0.28, duration: 0.4 }}
+                    style={{ transformOrigin: "top left" }}
+                    className="absolute top-[calc(100%+8px)] left-0 z-20 min-w-[220px] rounded-[14px] border border-[#e5e7eb] bg-white p-1.5 text-left font-normal shadow-lg shadow-black/5"
+                  >
+                    {config.options.map((option) => {
+                      const isSelected = option === filters[key];
+                      return (
+                        <button
+                          key={option}
+                          type="button"
+                          role="option"
+                          aria-selected={isSelected}
+                          onClick={() => {
+                            onChange({ ...filters, [key]: option });
+                            setOpenKey(null);
+                          }}
+                          className={`block w-full rounded-[8px] px-3 py-2 text-left text-[13.5px] transition-colors ${
+                            isSelected
+                              ? "bg-[#e0f2fe] font-semibold text-[#0C7FF2]"
+                              : "text-[#374151] hover:bg-[#f3f4f6]"
+                          }`}
+                        >
+                          {option}
+                        </button>
+                      );
+                    })}
+                  </motion.div>
+                ) : null}
+              </AnimatePresence>
             </motion.div>
           );
           })}

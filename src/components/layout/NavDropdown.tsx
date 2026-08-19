@@ -52,8 +52,8 @@ export default function NavDropdown({
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-haspopup="menu"
-        className={`flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[14px] font-medium whitespace-nowrap transition-all duration-150 hover:scale-[1.03] hover:bg-[#f3f4f6] hover:text-[#0A66C2] active:scale-95 ${
-          open ? "bg-[#f3f4f6] text-[#0A66C2]" : active ? "text-[#0A66C2]" : "text-[#333333]"
+        className={`flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[14px] font-medium whitespace-nowrap transition-all duration-150 hover:scale-[1.03] hover:text-[#0A66C2] active:scale-95 ${
+          open || active ? "text-[#0A66C2]" : "text-[#333333]"
         }`}
       >
         {label}

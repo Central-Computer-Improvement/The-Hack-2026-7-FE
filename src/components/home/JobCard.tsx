@@ -83,7 +83,7 @@ export default function JobCard({
         <div className="flex items-start justify-between gap-2">
           <h3 className="flex items-center gap-1 text-[15px] font-bold text-[#12161c]">
             {featured ? <FeaturedIcon className="h-6 w-6 shrink-0" /> : null}
-            {title}
+            <span className="line-clamp-1">{title}</span>
           </h3>
           {manageable ? (
             <button
@@ -97,7 +97,7 @@ export default function JobCard({
             </button>
           ) : null}
         </div>
-        <p className="text-[13px] text-[#667085]">{description}</p>
+        <p className="line-clamp-2 text-[13px] text-[#667085]">{description}</p>
 
         <div className="mt-auto flex items-center gap-4 overflow-x-auto border-t border-[#eef0f2] pt-3 text-[12.5px] font-medium text-[#0C7FF2] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {salary && (

@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import Logo from "@/components/auth/Logo";
 import NavDropdown, { type NavDropdownItem } from "./NavDropdown";
 import ProfileAvatar, { type NavbarUser } from "./ProfileAvatar";
@@ -86,6 +87,7 @@ export default function Navbar({
   className = "",
 }: NavbarProps) {
   const [query, setQuery] = useState("");
+  const pathname = usePathname();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -141,18 +143,21 @@ export default function Navbar({
             badge={notificationCount}
             icon={<BellIcon className="h-6 w-6" />}
             activeIcon={<BellIconActive className="h-6 w-6" />}
+            isActive={pathname === notificationsHref}
           />
           <NavIconLink
             href={messagesHref}
             label="Pesan"
             icon={<MessageIcon className="h-6 w-6" />}
             activeIcon={<MessageIconActive className="h-6 w-6" />}
+            isActive={pathname === messagesHref}
           />
           <NavIconLink
             href={dashboardHref}
             label="Dashboard"
             icon={<DashboardIcon className="h-6 w-6" />}
             activeIcon={<DashboardIconActive className="h-6 w-6" />}
+            isActive={pathname === dashboardHref}
           />
 
           <div className="flex h-10 w-10 items-center justify-center">
@@ -193,6 +198,7 @@ function NavIconLink({
   badge,
   icon,
   activeIcon,
+  isActive = false,
 }: {
   href: string;
   label: string;
@@ -200,20 +206,31 @@ function NavIconLink({
   icon: ReactNode;
   /** Shown crossfaded in on hover/focus in place of `icon`, e.g. a colored variant. */
   activeIcon?: ReactNode;
+  /** True while the visitor is already on this link's own page — keeps `activeIcon` shown permanently, not just on hover. */
+  isActive?: boolean;
 }) {
   return (
     <Link
       href={href}
       aria-label={label}
       title={label}
+      aria-current={isActive ? "page" : undefined}
       className="group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-transform duration-200 hover:scale-110 active:scale-95"
     >
       {activeIcon ? (
         <span className="relative flex h-6 w-6 items-center justify-center">
-          <span className="absolute inset-0 flex items-center justify-center transition-opacity duration-150 group-hover:opacity-0 group-focus-visible:opacity-0">
+          <span
+            className={`absolute inset-0 flex items-center justify-center transition-opacity duration-150 group-focus-visible:opacity-0 ${
+              isActive ? "opacity-0" : "group-hover:opacity-0"
+            }`}
+          >
             {icon}
           </span>
-          <span className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
+          <span
+            className={`absolute inset-0 flex items-center justify-center transition-opacity duration-150 group-focus-visible:opacity-100 ${
+              isActive ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+            }`}
+          >
             {activeIcon}
           </span>
         </span>

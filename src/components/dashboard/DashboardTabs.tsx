@@ -21,7 +21,7 @@ export default function DashboardTabs({
   onChange: (tab: DashboardTab) => void;
 }) {
   return (
-    <div role="tablist" aria-label="Jenis data tersimpan" className="flex gap-3 border-b border-[#e0e0e0] pb-6">
+    <div role="tablist" aria-label="Jenis data tersimpan" className="flex justify-center gap-4 border-b border-[#e0e0e0] pb-8 pt-4">
       {TABS.map(({ key, label }) => {
         const isActive = key === active;
         return (
@@ -31,12 +31,12 @@ export default function DashboardTabs({
             role="tab"
             aria-selected={isActive}
             onClick={() => onChange(key)}
-            className={`rounded-xl px-8 py-3 text-[14px] font-extrabold transition-colors ${
+            className={`w-[240px] sm:w-[280px] rounded-2xl py-4 text-[20px] font-bold transition-colors ${
               isActive
                 ? "text-white"
-                : "border border-[#d1d5db] bg-white text-[#0C7FF2] hover:border-[#0C7FF2]"
+                : "border border-[#e0e0e0] bg-white text-[#0C7FF2] hover:border-[#0C7FF2]"
             }`}
-            style={isActive ? { backgroundImage: "linear-gradient(135deg, #3CD8FF 0%, #2D9CFF 100%)" } : undefined}
+            style={isActive ? { backgroundImage: "linear-gradient(to right, #3CD8FF, #2D9CFF)" } : undefined}
           >
             {label}
           </button>
