@@ -22,8 +22,8 @@ export default function NotificationTabs({ active, onChange }: NotificationTabsP
                         onClick={() => onChange(tab.key)}
                         className={`flex-1 rounded-xl py-2.5 text-sm font-semibold transition-all duration-200 active:scale-95 sm:text-base
               ${isActive
-                                ? "bg-gradient-to-r from-sky-400 to-blue-600 text-white shadow-md shadow-blue-500/20"
-                                : "text-blue-900/60 hover:bg-sky-50"
+                                ? "bg-gradient-to-r from-[#3CD8FF] to-[#0A66C2] text-white shadow-md shadow-[#0C7FF2]/20"
+                                : "text-[#0A66C2]/60 hover:bg-[#f0f9ff]"
                             }`}
                     >
                         {tab.label}

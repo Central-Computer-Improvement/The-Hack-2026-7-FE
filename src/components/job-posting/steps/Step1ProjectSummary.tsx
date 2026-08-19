@@ -23,16 +23,16 @@ const SALARY_PERIODS: SalaryPeriod[] = ["jam", "hari", "bulan", "tahun"];
 export default function Step1ProjectSummary({ formData, updateFormData }: Step1Props) {
     return (
         <div className="mx-auto flex max-w-5xl flex-col gap-12 pb-16">
-            <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
+            <section className="rounded-2xl border border-[#f3f4f6] bg-white p-6 shadow-sm sm:p-8">
                 <div className="mb-8">
-                    <h2 className="text-2xl font-bold tracking-tight text-slate-900">Ringkasan Projek</h2>
-                    <p className="mt-2 text-slate-500">Lengkapi detail dasar mengenai pekerjaan ini.</p>
+                    <h2 className="text-2xl font-bold tracking-tight text-[#0A66C2]">Ringkasan Projek</h2>
+                    <p className="mt-2 text-[#667085]">Lengkapi detail dasar mengenai pekerjaan ini.</p>
                 </div>
 
                 <div className="flex flex-col gap-8">
                     <div>
-                        <h3 className="text-sm font-semibold text-slate-900">Judul Lowongan</h3>
-                        <p className="mt-1 text-sm text-slate-500">
+                        <h3 className="text-sm font-semibold text-[#0A66C2]">Judul Lowongan</h3>
+                        <p className="mt-1 text-sm text-[#667085]">
                             Gunakan judul yang jelas dan spesifik agar mudah ditemukan pelamar.
                         </p>
                         <input
@@ -40,14 +40,14 @@ export default function Step1ProjectSummary({ formData, updateFormData }: Step1P
                             onChange={(e) => updateFormData({ title: e.target.value })}
                             placeholder="Contoh: Senior UI/UX Designer"
                             maxLength={67}
-                            className="mt-3 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-black outline-none transition-all focus:border-slate-900 focus:bg-white focus:ring-1 focus:ring-slate-900 placeholder:text-slate-400"
+                            className="mt-3 w-full rounded-xl border border-[#e5e7eb] bg-[#f9fafb] px-4 py-3 text-sm text-[#12161c] outline-none transition-all focus:border-[#0A66C2] focus:bg-white focus:ring-1 focus:ring-[#0A66C2] placeholder:text-[#9ca3af]"
                         />
-                        <p className="mt-2 text-right text-xs font-medium text-slate-400">
+                        <p className="mt-2 text-right text-xs font-medium text-[#9ca3af]">
                             {formData.title.length}/67 karakter
                         </p>
                     </div>
 
-                    <div className="h-px w-full bg-slate-100" />
+                    <div className="h-px w-full bg-[#f3f4f6]" />
 
                     <TagInput
                         label="Kategori"
@@ -75,20 +75,20 @@ export default function Step1ProjectSummary({ formData, updateFormData }: Step1P
                 </div>
             </section>
 
-            <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
+            <section className="rounded-2xl border border-[#f3f4f6] bg-white p-6 shadow-sm sm:p-8">
                 <div className="mb-8">
-                    <h2 className="text-2xl font-bold tracking-tight text-slate-900">Kompensasi & Kondisi Kerja</h2>
-                    <p className="mt-2 text-slate-500">Transparansi gaji dan sistem kerja membantu menarik kandidat terbaik.</p>
+                    <h2 className="text-2xl font-bold tracking-tight text-[#0A66C2]">Kompensasi & Kondisi Kerja</h2>
+                    <p className="mt-2 text-[#667085]">Transparansi gaji dan sistem kerja membantu menarik kandidat terbaik.</p>
                 </div>
 
                 <div className="flex flex-col gap-10">
                     <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
                         <div>
-                            <h3 className="text-sm font-semibold text-slate-900">Tipe Pekerjaan</h3>
-                            <p className="mt-1 text-sm text-slate-500 mb-4">Pilih jenis waktu kerja.</p>
+                            <h3 className="text-sm font-semibold text-[#0A66C2]">Tipe Pekerjaan</h3>
+                            <p className="mt-1 text-sm text-[#667085] mb-4">Pilih jenis waktu kerja.</p>
                             <div className="flex flex-col gap-3">
                                 {WORK_TYPES.map((opt) => (
-                                    <label key={opt.key} className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 p-3 transition-colors hover:bg-slate-50 has-[:checked]:border-slate-900 has-[:checked]:bg-slate-50">
+                                    <label key={opt.key} className="flex cursor-pointer items-center gap-3 rounded-lg border border-[#e5e7eb] p-3 transition-colors hover:bg-[#f9fafb] has-[:checked]:border-[#0A66C2] has-[:checked]:bg-[#f9fafb]">
                                         <input
                                             type="checkbox"
                                             checked={formData.workType === opt.key}
@@ -97,20 +97,20 @@ export default function Step1ProjectSummary({ formData, updateFormData }: Step1P
                                                     workType: formData.workType === opt.key ? null : opt.key,
                                                 })
                                             }
-                                            className="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900"
+                                            className="h-4 w-4 rounded border-[#d1d5db] text-[#0A66C2] focus:ring-[#0A66C2]"
                                         />
-                                        <span className="text-sm font-medium text-slate-700">{opt.label}</span>
+                                        <span className="text-sm font-medium text-[#374151]">{opt.label}</span>
                                     </label>
                                 ))}
                             </div>
                         </div>
 
                         <div>
-                            <h3 className="text-sm font-semibold text-slate-900">Lokasi Kerja</h3>
-                            <p className="mt-1 text-sm text-slate-500 mb-4">Tentukan sistem kehadiran.</p>
+                            <h3 className="text-sm font-semibold text-[#0A66C2]">Lokasi Kerja</h3>
+                            <p className="mt-1 text-sm text-[#667085] mb-4">Tentukan sistem kehadiran.</p>
                             <div className="flex flex-col gap-3">
                                 {WORK_MODES.map((opt) => (
-                                    <label key={opt.key} className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 p-3 transition-colors hover:bg-slate-50 has-[:checked]:border-slate-900 has-[:checked]:bg-slate-50">
+                                    <label key={opt.key} className="flex cursor-pointer items-center gap-3 rounded-lg border border-[#e5e7eb] p-3 transition-colors hover:bg-[#f9fafb] has-[:checked]:border-[#0A66C2] has-[:checked]:bg-[#f9fafb]">
                                         <input
                                             type="checkbox"
                                             checked={formData.workMode === opt.key}
@@ -119,9 +119,9 @@ export default function Step1ProjectSummary({ formData, updateFormData }: Step1P
                                                     workMode: formData.workMode === opt.key ? null : opt.key,
                                                 })
                                             }
-                                            className="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900"
+                                            className="h-4 w-4 rounded border-[#d1d5db] text-[#0A66C2] focus:ring-[#0A66C2]"
                                         />
-                                        <span className="text-sm font-medium text-slate-700">{opt.label}</span>
+                                        <span className="text-sm font-medium text-[#374151]">{opt.label}</span>
                                     </label>
                                 ))}
                             </div>
@@ -129,32 +129,32 @@ export default function Step1ProjectSummary({ formData, updateFormData }: Step1P
                     </div>
 
                     <div>
-                        <h3 className="text-sm font-semibold text-slate-900">Gaji Pokok</h3>
-                        <p className="mt-1 text-sm text-slate-500 mb-3">Estimasi kompensasi yang akan diterima.</p>
-                        <div className="flex max-w-md items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-1.5 transition-all focus-within:border-slate-900 focus-within:bg-white focus-within:ring-1 focus-within:ring-slate-900">
+                        <h3 className="text-sm font-semibold text-[#0A66C2]">Gaji Pokok</h3>
+                        <p className="mt-1 text-sm text-[#667085] mb-3">Estimasi kompensasi yang akan diterima.</p>
+                        <div className="flex max-w-md items-center gap-2 rounded-xl border border-[#e5e7eb] bg-[#f9fafb] p-1.5 transition-all focus-within:border-[#0A66C2] focus-within:bg-white focus-within:ring-1 focus-within:ring-[#0A66C2]">
                             <select
                                 value={formData.salaryCurrency}
                                 onChange={(e) => updateFormData({ salaryCurrency: e.target.value })}
-                                className="cursor-pointer rounded-lg bg-transparent px-3 py-2 text-sm font-semibold text-black outline-none hover:bg-slate-100"
+                                className="cursor-pointer rounded-lg bg-transparent px-3 py-2 text-sm font-semibold text-[#12161c] outline-none hover:bg-[#f3f4f6]"
                             >
                                 <option value="IDR">IDR</option>
                                 <option value="USD">USD</option>
                             </select>
-                            <div className="h-6 w-px bg-slate-200" />
+                            <div className="h-6 w-px bg-[#e5e7eb]" />
                             <input
                                 value={formData.salaryAmount}
                                 onChange={(e) => updateFormData({ salaryAmount: e.target.value })}
                                 placeholder="0"
                                 inputMode="numeric"
-                                className="w-full bg-transparent px-3 py-2 text-sm font-medium text-black outline-none placeholder:text-slate-400"
+                                className="w-full bg-transparent px-3 py-2 text-sm font-medium text-[#12161c] outline-none placeholder:text-[#9ca3af]"
                             />
-                            <div className="h-6 w-px bg-slate-200" />
+                            <div className="h-6 w-px bg-[#e5e7eb]" />
                             <select
                                 value={formData.salaryPeriod}
                                 onChange={(e) =>
                                     updateFormData({ salaryPeriod: e.target.value as SalaryPeriod })
                                 }
-                                className="cursor-pointer rounded-lg bg-transparent px-3 py-2 text-sm font-semibold text-black outline-none hover:bg-slate-100"
+                                className="cursor-pointer rounded-lg bg-transparent px-3 py-2 text-sm font-semibold text-[#12161c] outline-none hover:bg-[#f3f4f6]"
                             >
                                 {SALARY_PERIODS.map((p) => (
                                     <option key={p} value={p}>
@@ -165,7 +165,7 @@ export default function Step1ProjectSummary({ formData, updateFormData }: Step1P
                         </div>
                     </div>
 
-                    <div className="h-px w-full bg-slate-100" />
+                    <div className="h-px w-full bg-[#f3f4f6]" />
 
                     <TagInput
                         label="Benefit Tambahan (Opsional)"
@@ -176,8 +176,8 @@ export default function Step1ProjectSummary({ formData, updateFormData }: Step1P
                     />
 
                     <div>
-                        <h3 className="text-sm font-semibold text-slate-900">Email Narahubung</h3>
-                        <p className="mt-1 text-sm text-slate-500 mb-3">
+                        <h3 className="text-sm font-semibold text-[#0A66C2]">Email Narahubung</h3>
+                        <p className="mt-1 text-sm text-[#667085] mb-3">
                             Email resmi yang dapat dihubungi kandidat pelamar.
                         </p>
                         <input
@@ -185,21 +185,21 @@ export default function Step1ProjectSummary({ formData, updateFormData }: Step1P
                             onChange={(e) => updateFormData({ businessEmail: e.target.value })}
                             placeholder="hr@perusahaan.com"
                             type="email"
-                            className="w-full max-w-md rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-black outline-none transition-all focus:border-slate-900 focus:bg-white focus:ring-1 focus:ring-slate-900 placeholder:text-slate-400"
+                            className="w-full max-w-md rounded-xl border border-[#e5e7eb] bg-[#f9fafb] px-4 py-3 text-sm text-[#12161c] outline-none transition-all focus:border-[#0A66C2] focus:bg-white focus:ring-1 focus:ring-[#0A66C2] placeholder:text-[#9ca3af]"
                         />
                     </div>
 
                     {formData.workMode === "ke-lokasi" && (
                         <div>
-                            <h3 className="text-sm font-semibold text-slate-900">
+                            <h3 className="text-sm font-semibold text-[#0A66C2]">
                                 Alamat Kantor / Lokasi Kerja
                             </h3>
-                            <p className="mt-1 text-sm text-slate-500 mb-3">Detail lokasi kehadiran fisik.</p>
+                            <p className="mt-1 text-sm text-[#667085] mb-3">Detail lokasi kehadiran fisik.</p>
                             <input
                                 value={formData.workAddress}
                                 onChange={(e) => updateFormData({ workAddress: e.target.value })}
                                 placeholder="Gedung X, Jl. Sudirman No. 1..."
-                                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-black outline-none transition-all focus:border-slate-900 focus:bg-white focus:ring-1 focus:ring-slate-900 placeholder:text-slate-400"
+                                className="w-full rounded-xl border border-[#e5e7eb] bg-[#f9fafb] px-4 py-3 text-sm text-[#12161c] outline-none transition-all focus:border-[#0A66C2] focus:bg-white focus:ring-1 focus:ring-[#0A66C2] placeholder:text-[#9ca3af]"
                             />
                         </div>
                     )}

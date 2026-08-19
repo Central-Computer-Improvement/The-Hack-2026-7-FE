@@ -49,7 +49,9 @@ export default function NotificationList() {
     return (
         <div className="flex flex-1 flex-col gap-4">
             <div className="flex items-center justify-between px-1">
-                <h1 className="text-xl font-bold text-white drop-shadow-sm">Notifikasi</h1>
+                <h1 className="font-[family-name:var(--font-plus-jakarta)] text-xl font-bold text-white drop-shadow-sm">
+                    Notifikasi
+                </h1>
             </div>
 
             <NotificationTabs active={activeTab} onChange={setActiveTab} />
@@ -59,7 +61,7 @@ export default function NotificationList() {
                     {isLoading && (
                         <div className="flex flex-col gap-3 p-6">
                             {[...Array(3)].map((_, i) => (
-                                <div key={i} className="h-16 animate-pulse rounded-xl bg-gray-100" />
+                                <div key={i} className="h-16 animate-pulse rounded-xl bg-[#f3f4f6]" />
                             ))}
                         </div>
                     )}
@@ -71,7 +73,7 @@ export default function NotificationList() {
                     {!isLoading && !error && notifications.length === 0 && (
                         <div className="flex h-full flex-col items-center justify-center gap-2 p-10 text-center">
                             <span className="text-3xl">🔔</span>
-                            <p className="text-gray-400">Belum ada notifikasi.</p>
+                            <p className="text-[#9ca3af]">Belum ada notifikasi.</p>
                         </div>
                     )}
 

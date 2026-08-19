@@ -1,3 +1,5 @@
+import { BellIcon } from "@/components/layout/icons";
+
 interface NotificationItemProps {
     name: string;
     avatarUrl?: string | null;
@@ -6,14 +8,6 @@ interface NotificationItemProps {
     createdAt: string;
     category?: "job" | "mention";
     onClick?: () => void;
-}
-
-function BellIcon() {
-    return (
-        <svg viewBox="0 0 24 24" className="h-6 w-6 text-gray-400" fill="currentColor">
-            <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" />
-        </svg>
-    );
 }
 
 function CategoryBadge({ category }: { category?: "job" | "mention" }) {
@@ -59,16 +53,17 @@ export default function NotificationItem({
 }: NotificationItemProps) {
     return (
         <button
+            type="button"
             onClick={onClick}
-            className={`group flex w-full items-center gap-4 border-b border-gray-100 px-5 py-4 text-left transition-colors last:border-b-0
-        ${!isRead ? "bg-sky-50/70" : "bg-white"} hover:bg-sky-50`}
+            className={`group flex w-full items-center gap-4 border-b border-[#f3f4f6] px-5 py-4 text-left transition-colors last:border-b-0
+        ${!isRead ? "bg-[#f0f9ff]/70" : "bg-white"} hover:bg-[#f0f9ff]`}
         >
             <div className="relative shrink-0">
-                <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-gray-100 ring-2 ring-white shadow-sm">
+                <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-[#f3f4f6] ring-2 ring-white shadow-sm">
                     {avatarUrl ? (
                         <img src={avatarUrl} alt={name} className="h-full w-full object-cover" />
                     ) : (
-                        <BellIcon />
+                        <BellIcon className="h-6 w-6" />
                     )}
                 </div>
                 <span className="absolute -bottom-0.5 -right-0.5">
@@ -77,13 +72,13 @@ export default function NotificationItem({
             </div>
 
             <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold text-gray-900">{name}</p>
-                <p className="mt-0.5 truncate text-sm text-gray-500">{message}</p>
+                <p className="truncate font-semibold text-[#12161c]">{name}</p>
+                <p className="mt-0.5 truncate text-sm text-[#667085]">{message}</p>
             </div>
 
             <div className="flex shrink-0 flex-col items-end gap-1.5">
-                <span className="text-xs text-gray-400">{timeAgo(createdAt)}</span>
-                {!isRead && <span className="h-2 w-2 rounded-full bg-blue-500" />}
+                <span className="text-xs text-[#9ca3af]">{timeAgo(createdAt)}</span>
+                {!isRead && <span className="h-2 w-2 rounded-full bg-[#0C7FF2]" />}
             </div>
         </button>
     );

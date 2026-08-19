@@ -1,4 +1,5 @@
 import { type NavbarUser } from "@/components/layout/ProfileAvatar";
+import { ClockIcon } from "@/components/home/homeIcons";
 
 interface ProfileCardProps {
     user: NavbarUser;
@@ -13,15 +14,6 @@ function getInitials(name: string) {
         .slice(0, 2)
         .join("")
         .toUpperCase();
-}
-
-function ClockIcon() {
-    return (
-        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2}>
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 7v5l3 3" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-    );
 }
 
 function CheckCircleIcon() {
@@ -48,25 +40,31 @@ export default function ProfileCard({
                         className="h-full w-full object-cover"
                     />
                 ) : (
-                    <span className="text-4xl font-bold text-blue-600">
+                    <span className="text-4xl font-bold text-[#0A66C2]">
                         {getInitials(user.name)}
                     </span>
                 )}
             </div>
 
-            <h2 className="text-2xl font-bold text-white drop-shadow-sm">{user.name}</h2>
+            <h2 className="font-[family-name:var(--font-plus-jakarta)] text-2xl font-bold text-white drop-shadow-sm">
+                {user.name}
+            </h2>
 
             <div className="flex w-full max-w-[260px] flex-col gap-3">
                 <button
+                    type="button"
                     onClick={onRiwayatClick}
-                    className="flex items-center justify-center gap-2 rounded-full bg-white/95 py-2.5 font-medium text-gray-800 shadow-sm transition hover:bg-white hover:shadow-md active:scale-[0.98]"
+                    className="flex items-center justify-center gap-2 rounded-full bg-white/95 py-2.5 font-medium text-[#374151] shadow-sm transition hover:bg-white hover:shadow-md active:scale-[0.98]"
                 >
-                    <ClockIcon />
+                    <ClockIcon className="h-4 w-4" />
                     Riwayat Lamaran
                 </button>
                 <button
+                    type="button"
                     onClick={onStatusClick}
-                    className="flex items-center justify-center gap-2 rounded-full bg-white/95 py-2.5 font-medium text-gray-800 shadow-sm transition hover:bg-white hover:shadow-md active:scale-[0.98]"
+                    disabled={!onStatusClick}
+                    title={onStatusClick ? undefined : "Belum tersedia"}
+                    className="flex items-center justify-center gap-2 rounded-full bg-white/95 py-2.5 font-medium text-[#374151] shadow-sm transition hover:bg-white hover:shadow-md active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:shadow-sm"
                 >
                     <CheckCircleIcon />
                     Status Lamaran

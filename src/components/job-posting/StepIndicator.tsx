@@ -16,10 +16,10 @@ export default function StepIndicator({ currentStep }: StepIndicatorProps) {
                         <div
                             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold transition-all duration-300
                 ${isCompleted
-                                    ? "bg-slate-900 text-white shadow-md"
+                                    ? "bg-[#0A66C2] text-white shadow-md"
                                     : isActive
-                                        ? "border-2 border-slate-900 text-slate-900 shadow-sm"
-                                        : "border-2 border-slate-200 bg-slate-50 text-slate-400"
+                                        ? "border-2 border-[#0A66C2] text-[#0A66C2] shadow-sm"
+                                        : "border-2 border-[#e5e7eb] bg-[#f9fafb] text-[#9ca3af]"
                                 }`}
                         >
                             {isCompleted ? (
@@ -32,7 +32,7 @@ export default function StepIndicator({ currentStep }: StepIndicatorProps) {
                         </div>
                         {idx < STEP_COUNT - 1 && (
                             <div
-                                className={`mx-3 h-0.5 flex-1 transition-all duration-300 ${isCompleted ? "bg-slate-900" : "bg-slate-200"
+                                className={`mx-3 h-0.5 flex-1 transition-all duration-300 ${isCompleted ? "bg-[#0A66C2]" : "bg-[#e5e7eb]"
                                     }`}
                             />
                         )}

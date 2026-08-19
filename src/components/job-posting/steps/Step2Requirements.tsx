@@ -34,32 +34,32 @@ export default function Step2Requirements({ formData, updateFormData }: Step2Pro
     return (
         <div className="mx-auto max-w-5xl pb-16">
             <div className="mb-8">
-                <h2 className="text-2xl font-bold tracking-tight text-slate-900">Persyaratan Kandidat</h2>
-                <p className="mt-2 text-slate-500">
+                <h2 className="text-2xl font-bold tracking-tight text-[#0A66C2]">Persyaratan Kandidat</h2>
+                <p className="mt-2 text-[#667085]">
                     Beri tahu pelamar kualifikasi atau kemampuan spesifik apa yang harus mereka miliki.
                 </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
+            <div className="rounded-2xl border border-[#f3f4f6] bg-white p-6 shadow-sm sm:p-8">
                 <div className="flex flex-col gap-4">
                     {formData.requirements.map((req, idx) => (
                         <div
                             key={req.id}
-                            className="group flex items-center gap-3 rounded-xl border border-transparent p-1 transition-colors hover:border-slate-100 hover:bg-slate-50"
+                            className="group flex items-center gap-3 rounded-xl border border-transparent p-1 transition-colors hover:border-[#f3f4f6] hover:bg-[#f9fafb]"
                         >
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-sm font-semibold text-slate-500">
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#f3f4f6] text-sm font-semibold text-[#667085]">
                                 {idx + 1}
                             </span>
                             <input
                                 value={req.text}
                                 onChange={(e) => updateRequirement(req.id, e.target.value)}
                                 placeholder="Contoh: Pengalaman minimal 2 tahun menggunakan React"
-                                className="flex-1 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-black outline-none transition-all focus:border-slate-900 focus:ring-1 focus:ring-slate-900 placeholder:text-slate-400"
+                                className="flex-1 rounded-lg border border-[#e5e7eb] bg-white px-4 py-3 text-sm text-[#12161c] outline-none transition-all focus:border-[#0A66C2] focus:ring-1 focus:ring-[#0A66C2] placeholder:text-[#9ca3af]"
                             />
                             <button
                                 type="button"
                                 onClick={() => removeRequirement(req.id)}
-                                className="cursor-pointer flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-red-50 hover:text-red-500"
+                                className="cursor-pointer flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[#9ca3af] transition-colors hover:bg-red-50 hover:text-red-500"
                                 aria-label="Hapus persyaratan"
                             >
                                 <TrashIcon />
@@ -68,13 +68,13 @@ export default function Step2Requirements({ formData, updateFormData }: Step2Pro
                     ))}
                 </div>
 
-                <div className="mt-6 border-t border-dashed border-slate-200 pt-6">
+                <div className="mt-6 border-t border-dashed border-[#e5e7eb] pt-6">
                     <button
                         type="button"
                         onClick={addRequirement}
-                        className="cursor-pointer flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-5 py-3 text-sm font-semibold text-slate-700 transition-all hover:border-slate-300 hover:bg-white"
+                        className="cursor-pointer flex items-center gap-2 rounded-xl border border-[#e5e7eb] bg-[#f9fafb] px-5 py-3 text-sm font-semibold text-[#374151] transition-all hover:border-[#d1d5db] hover:bg-white"
                     >
-                        <svg className="h-5 w-5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <svg className="h-5 w-5 text-[#667085]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                         </svg>
                         Tambah Persyaratan

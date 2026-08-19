@@ -11,6 +11,7 @@ import JobPostingPreview from "@/components/job-posting/JobPostingPreview";
 import { createEmptyJobPostingForm, JobPostingFormData } from "@/types/jobPosting";
 import { submitJobPosting } from "@/lib/api/jobPostings";
 import { getStoredUser, type AuthUser } from "@/lib/api";
+import { inter, plusJakartaSans } from "@/lib/fonts";
 
 type Step = 1 | 2 | 3;
 
@@ -68,7 +69,9 @@ export default function JobPostingPage() {
 
     if (showPreview) {
         return (
-            <main className="min-h-screen bg-white">
+            <main
+                className={`${inter.variable} ${plusJakartaSans.variable} min-h-screen bg-white font-[family-name:var(--font-inter)]`}
+            >
                 <Navbar user={{ name: user.name }} notificationCount={0} />
                 <div className="px-4 py-8 sm:px-6">
                     <JobPostingPreview formData={formData} onClose={() => setShowPreview(false)} />
@@ -78,7 +81,9 @@ export default function JobPostingPage() {
     }
 
     return (
-        <main className="min-h-screen bg-white">
+        <main
+            className={`${inter.variable} ${plusJakartaSans.variable} min-h-screen bg-white font-[family-name:var(--font-inter)]`}
+        >
             <Navbar user={{ name: user.name }} notificationCount={0} />
 
             <div className="px-4 sm:px-6">
@@ -88,7 +93,7 @@ export default function JobPostingPage() {
                     <button
                         type="button"
                         onClick={() => setShowPreview(true)}
-                        className="flex cursor-pointer items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50 hover:text-slate-900"
+                        className="flex cursor-pointer items-center gap-2 rounded-full border border-[#e5e7eb] bg-white px-5 py-2.5 text-sm font-semibold text-[#374151] shadow-sm transition-colors hover:bg-[#f9fafb] hover:text-[#0A66C2]"
                     >
                         Pratinjau Projek
                     </button>
@@ -102,12 +107,12 @@ export default function JobPostingPage() {
                     <p className="mx-auto max-w-5xl pb-4 text-sm font-medium text-red-500">{error}</p>
                 )}
 
-                <div className="mx-auto flex max-w-5xl items-center justify-between border-t border-slate-100 pt-8 pb-16">
+                <div className="mx-auto flex max-w-5xl items-center justify-between border-t border-[#f3f4f6] pt-8 pb-16">
                     {step > 1 ? (
                         <button
                             type="button"
                             onClick={() => setStep((s) => (s - 1) as Step)}
-                            className="cursor-pointer rounded-full border border-slate-300 bg-white px-8 py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+                            className="cursor-pointer rounded-full border border-[#d1d5db] bg-white px-8 py-3 text-sm font-semibold text-[#374151] transition-colors hover:bg-[#f9fafb]"
                         >
                             Kembali
                         </button>
@@ -115,7 +120,7 @@ export default function JobPostingPage() {
                         <button
                             type="button"
                             onClick={() => router.back()}
-                            className="cursor-pointer rounded-full border border-slate-300 bg-white px-8 py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+                            className="cursor-pointer rounded-full border border-[#d1d5db] bg-white px-8 py-3 text-sm font-semibold text-[#374151] transition-colors hover:bg-[#f9fafb]"
                         >
                             Batalkan
                         </button>
@@ -125,7 +130,7 @@ export default function JobPostingPage() {
                         <button
                             type="button"
                             onClick={() => setStep((s) => (s + 1) as Step)}
-                            className="cursor-pointer rounded-full bg-slate-900 px-8 py-3 text-sm font-semibold text-white shadow-md transition-all hover:bg-slate-800 hover:shadow-lg"
+                            className="cursor-pointer rounded-full bg-[#0A66C2] px-8 py-3 text-sm font-semibold text-white shadow-md transition-all hover:bg-[#0a5cad] hover:shadow-lg"
                         >
                             Simpan & Lanjut
                         </button>
@@ -134,7 +139,7 @@ export default function JobPostingPage() {
                             type="button"
                             onClick={handleSaveExit}
                             disabled={isSubmitting}
-                            className="cursor-pointer rounded-full bg-slate-900 px-8 py-3 text-sm font-semibold text-white shadow-md transition-all hover:bg-slate-800 hover:shadow-lg disabled:opacity-50 disabled:hover:shadow-md"
+                            className="cursor-pointer rounded-full bg-[#0A66C2] px-8 py-3 text-sm font-semibold text-white shadow-md transition-all hover:bg-[#0a5cad] hover:shadow-lg disabled:opacity-50 disabled:hover:shadow-md"
                         >
                             {isSubmitting ? "Menyimpan..." : "Simpan & Keluar"}
                         </button>

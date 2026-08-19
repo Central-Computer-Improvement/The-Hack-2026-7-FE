@@ -10,7 +10,7 @@ interface Step3Props {
 
 function ImagePlaceholderIcon() {
     return (
-        <svg viewBox="0 0 24 24" className="h-8 w-8 text-slate-300 transition-colors group-hover:text-slate-500" fill="none" stroke="currentColor" strokeWidth={1.5}>
+        <svg viewBox="0 0 24 24" className="h-8 w-8 text-[#d1d5db] transition-colors group-hover:text-[#667085]" fill="none" stroke="currentColor" strokeWidth={1.5}>
             <rect x="3" y="3" width="18" height="18" rx="2" />
             <circle cx="8.5" cy="8.5" r="1.5" />
             <path d="M21 15l-5-5L5 21" strokeLinecap="round" strokeLinejoin="round" />
@@ -36,7 +36,7 @@ function UploadBox({
     onRemove?: () => void;
 }) {
     return (
-        <div className="group relative h-36 w-36 shrink-0 overflow-hidden rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 transition-colors hover:border-slate-400 hover:bg-slate-100">
+        <div className="group relative h-36 w-36 shrink-0 overflow-hidden rounded-2xl border-2 border-dashed border-[#e5e7eb] bg-[#f9fafb] transition-colors hover:border-[#9ca3af] hover:bg-[#f3f4f6]">
             <button
                 type="button"
                 onClick={onClick}
@@ -52,7 +52,7 @@ function UploadBox({
                 <button
                     type="button"
                     onClick={onRemove}
-                    className="cursor-pointer absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-slate-600 shadow-sm transition-all hover:bg-red-50 hover:text-red-600"
+                    className="cursor-pointer absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-[#4b5563] shadow-sm transition-all hover:bg-red-50 hover:text-red-600"
                     aria-label="Hapus file"
                 >
                     <TrashIcon />
@@ -87,13 +87,13 @@ export default function Step3Gallery({ formData, updateFormData }: Step3Props) {
     return (
         <div className="mx-auto flex max-w-5xl flex-col gap-12 pb-16">
             <div>
-                <h2 className="text-2xl font-bold tracking-tight text-slate-900">Media & Galeri</h2>
-                <p className="mt-2 text-slate-500">Buat lowongan Anda lebih menarik dengan visual yang baik.</p>
+                <h2 className="text-2xl font-bold tracking-tight text-[#0A66C2]">Media & Galeri</h2>
+                <p className="mt-2 text-[#667085]">Buat lowongan Anda lebih menarik dengan visual yang baik.</p>
             </div>
 
-            <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
-                <h3 className="text-lg font-semibold text-slate-900">Foto/Banner Lowongan</h3>
-                <p className="mt-1 text-sm text-slate-500">
+            <section className="rounded-2xl border border-[#f3f4f6] bg-white p-6 shadow-sm sm:p-8">
+                <h3 className="text-lg font-semibold text-[#0A66C2]">Foto/Banner Lowongan</h3>
+                <p className="mt-1 text-sm text-[#667085]">
                     Unggah hingga 20 gambar (.jpg atau .png), maksimal 10MB per file dan resolusi kurang dari 4.000 piksel.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-4">
@@ -123,9 +123,9 @@ export default function Step3Gallery({ formData, updateFormData }: Step3Props) {
                 />
             </section>
 
-            <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
-                <h3 className="text-lg font-semibold text-slate-900">Video Suasana Kerja</h3>
-                <p className="mt-1 text-sm text-slate-500">
+            <section className="rounded-2xl border border-[#f3f4f6] bg-white p-6 shadow-sm sm:p-8">
+                <h3 className="text-lg font-semibold text-[#0A66C2]">Video Suasana Kerja</h3>
+                <p className="mt-1 text-sm text-[#667085]">
                     Unggah 1 video (.mp4), maksimal 100MB dan durasi di bawah 90 detik. Disarankan &lt; 60 detik.
                 </p>
                 <div className="mt-6">
@@ -144,21 +144,21 @@ export default function Step3Gallery({ formData, updateFormData }: Step3Props) {
                 />
             </section>
 
-            <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
-                <h3 className="text-lg font-semibold text-slate-900">Dokumen Pendukung (Opsional)</h3>
-                <p className="mt-1 text-sm text-slate-500">
+            <section className="rounded-2xl border border-[#f3f4f6] bg-white p-6 shadow-sm sm:p-8">
+                <h3 className="text-lg font-semibold text-[#0A66C2]">Dokumen Pendukung (Opsional)</h3>
+                <p className="mt-1 text-sm text-[#667085]">
                     Tambahkan hingga 2 file PDF (maks 2MB per file). Pelamar hanya melihat 3 halaman pertama.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-4">
                     {formData.supportingDocuments.map((file, idx) => (
                         <div
                             key={idx}
-                            className="relative flex h-36 w-36 flex-col items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center transition-colors hover:border-slate-300"
+                            className="relative flex h-36 w-36 flex-col items-center justify-center gap-3 rounded-2xl border border-[#e5e7eb] bg-[#f9fafb] p-4 text-center transition-colors hover:border-[#d1d5db]"
                         >
-                            <svg className="h-8 w-8 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                            <svg className="h-8 w-8 text-[#9ca3af]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
                             </svg>
-                            <span className="line-clamp-2 text-xs font-medium text-slate-700">{file.name}</span>
+                            <span className="line-clamp-2 text-xs font-medium text-[#374151]">{file.name}</span>
                             <button
                                 type="button"
                                 onClick={() =>
@@ -168,7 +168,7 @@ export default function Step3Gallery({ formData, updateFormData }: Step3Props) {
                                         ),
                                     })
                                 }
-                                className="cursor-pointer absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-slate-600 shadow-sm transition-all hover:bg-red-50 hover:text-red-600"
+                                className="cursor-pointer absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-[#4b5563] shadow-sm transition-all hover:bg-red-50 hover:text-red-600"
                             >
                                 <TrashIcon />
                             </button>
