@@ -6,15 +6,7 @@
  * real API calls once a courses/progress endpoint exists.
  */
 
-export type CourseComment = {
-  id: string;
-  author: string;
-  text: string;
-  createdAt: string;
-};
-
 const COMPLETED_KEY = "gradumate_completed_courses";
-const COMMENTS_KEY_PREFIX = "gradumate_course_comments_";
 const RATING_KEY_PREFIX = "gradumate_course_rating_";
 
 function readJson<T>(key: string, fallback: T): T {
@@ -44,24 +36,6 @@ export function markCourseCompleted(courseId: string) {
   if (!current.includes(courseId)) {
     writeJson(COMPLETED_KEY, [...current, courseId]);
   }
-}
-
-// --- Comments -----------------------------------------------------------------
-
-export function getComments(courseId: string): CourseComment[] {
-  return readJson<CourseComment[]>(COMMENTS_KEY_PREFIX + courseId, []);
-}
-
-export function addComment(courseId: string, author: string, text: string): CourseComment[] {
-  const comment: CourseComment = {
-    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-    author,
-    text,
-    createdAt: new Date().toISOString(),
-  };
-  const next = [...getComments(courseId), comment];
-  writeJson(COMMENTS_KEY_PREFIX + courseId, next);
-  return next;
 }
 
 // --- Rating (the visitor's own 1-5 star rating for this course) --------------

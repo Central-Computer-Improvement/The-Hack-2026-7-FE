@@ -129,14 +129,6 @@ export default function KursusDetailPage() {
                 <video controls poster={course.imageSrc} onEnded={markDone} className="flex-1 w-full object-cover min-h-0">
                   <source src={course.videoSrc} type="video/mp4" />
                 </video>
-              ) : course.format === "Artikel" ? (
-                <div className="flex flex-col gap-4 bg-white p-4 sm:p-6 h-full overflow-y-auto">
-                  {(course.articleBody ?? []).map((paragraph, i) => (
-                    <p key={i} className="text-[14.5px] leading-relaxed text-[#374151]">
-                      {paragraph}
-                    </p>
-                  ))}
-                </div>
               ) : quizQuestions ? (
                 <div className="bg-white h-full overflow-y-auto">
                   <CourseQuiz
@@ -152,19 +144,6 @@ export default function KursusDetailPage() {
                   <p className="p-4 text-[14px] text-[#9ca3af] sm:p-6">Quiz belum tersedia untuk kategori ini.</p>
                 </div>
               )}
-
-              {course.format === "Artikel" ? (
-                <div className="flex items-center gap-3 border-t border-[#eef0f2] bg-white px-4 py-4 sm:px-6">
-                  <button
-                    type="button"
-                    onClick={markDone}
-                    disabled={completed}
-                    className="rounded-full bg-[#0C7FF2] px-5 py-2.5 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#0a6cd1] disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    {completed ? "Sudah Selesai ✓" : "Tandai Selesai"}
-                  </button>
-                </div>
-              ) : null}
             </div>
           </div>
 

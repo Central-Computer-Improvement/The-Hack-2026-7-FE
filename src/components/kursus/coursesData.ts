@@ -9,7 +9,7 @@
 import { DEFAULT_CATEGORIES } from "@/components/layout/CategoryFilterBar";
 import type { NavDropdownConfig } from "@/components/layout/Navbar";
 
-export type CourseFormat = "Video" | "Artikel" | "Quiz";
+export type CourseFormat = "Video" | "Quiz";
 
 export type CourseListing = {
   id: string;
@@ -22,8 +22,6 @@ export type CourseListing = {
   format: CourseFormat;
   /** Video-format only — a real playable source (public-domain sample; swap for real lesson footage once the backend is wired up). */
   videoSrc?: string;
-  /** Artikel-format only — full article body, one paragraph per array entry. */
-  articleBody?: string[];
 };
 
 export const ALL_CATEGORY = "Semua Kategori";
@@ -33,15 +31,18 @@ export const ALL_DURATION = "Semua Durasi";
 /** Same 11 categories as the sticky `CategoryFilterBar` tabs (`DEFAULT_CATEGORIES`) — kept as one list so both stay in sync. */
 export const CATEGORY_OPTIONS = [ALL_CATEGORY, ...DEFAULT_CATEGORIES.map((c) => c.label)];
 
-export const FORMAT_OPTIONS = [ALL_FORMAT, "Video", "Artikel", "Quiz"];
+export const FORMAT_OPTIONS = [ALL_FORMAT, "Video", "Quiz"];
 
 /**
- * Public-domain 1920x1080 sample video (Big Buck Bunny, Blender Foundation),
- * standing in for real lesson footage on every Video-format course. The old
- * Google GTV sample bucket link 403s now — this one (test-videos.co.uk) is
- * still live and CORS-open.
+ * Public-domain sample footage (Big Buck Bunny, Blender Foundation) standing
+ * in for real lesson video on every Video-format course.
+ *
+ * Self-hosted from `public/` on purpose: this used to point at
+ * test-videos.co.uk, which meant every video lesson broke if that third-party
+ * host was down, rate-limited, or blocked hotlinking — not something to risk
+ * during a demo. Swap for real lesson footage once a courses backend exists.
  */
-const SAMPLE_VIDEO_SRC = "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/1080/Big_Buck_Bunny_1080_10s_1MB.mp4";
+const SAMPLE_VIDEO_SRC = "/videos/sample-course.mp4";
 
 export const DURATION_OPTIONS = [ALL_DURATION, "< 10 Menit", "10 - 15 Menit", "15 - 30 Menit", "30 - 60 Menit"];
 
@@ -150,12 +151,8 @@ export const COURSE_LISTINGS: CourseListing[] = [
     rating: "4.6/5",
     imageSrc: "https://picsum.photos/seed/seo-course/600/450",
     category: "Digital Marketing",
-    format: "Artikel",
-    articleBody: [
-      "Riset kata kunci adalah langkah pertama sebelum menulis apa pun — cari tahu apa yang benar-benar dicari orang, bukan sekadar menebak. Gunakan tools gratis seperti Google Keyword Planner atau fitur \"orang juga bertanya\" di hasil pencarian.",
-      "Setelah dapat kata kunci, optimasi on-page meliputi judul (title tag), heading, dan paragraf pembuka yang memuat kata kunci secara natural — jangan dipaksakan berulang-ulang, mesin pencari sekarang cukup pintar mendeteksi itu.",
-      "Terakhir, pantau performa lewat Google Search Console: cek halaman mana yang tampil tapi jarang diklik (perlu judul lebih menarik), dan halaman mana yang sudah bagus posisinya tapi bisa didorong lebih tinggi lagi.",
-    ],
+    format: "Video",
+    videoSrc: SAMPLE_VIDEO_SRC,
   },
   {
     id: "premiere-editing",
@@ -176,12 +173,8 @@ export const COURSE_LISTINGS: CourseListing[] = [
     rating: "4.5/5",
     imageSrc: "https://picsum.photos/seed/artikel-course/600/450",
     category: "Karya Tulis",
-    format: "Artikel",
-    articleBody: [
-      "Artikel yang menjual dimulai dari judul yang jujur tapi menggoda — janjikan sesuatu yang benar-benar dibahas di dalam, jangan clickbait yang mengecewakan pembaca di paragraf kedua.",
-      "Struktur yang enak dibaca biasanya: pembuka yang langsung menyentuh masalah pembaca, badan artikel dengan sub-judul jelas per poin, lalu penutup dengan ajakan bertindak (call-to-action) yang spesifik.",
-      "Jangan lupa sisipkan bukti — data, contoh nyata, atau testimoni — supaya klaim di artikel tidak terasa kosong dan pembaca lebih percaya untuk mengambil langkah selanjutnya.",
-    ],
+    format: "Video",
+    videoSrc: SAMPLE_VIDEO_SRC,
   },
   {
     id: "mixing-audio-podcast",
@@ -266,12 +259,8 @@ export const COURSE_LISTINGS: CourseListing[] = [
     rating: "4.5/5",
     imageSrc: "https://picsum.photos/seed/komunitas-course/600/450",
     category: "Sosial",
-    format: "Artikel",
-    articleBody: [
-      "Komunitas online yang sehat dimulai dari aturan main yang jelas sejak awal — bukan aturan yang kaku dan panjang, cukup beberapa poin yang mudah diingat dan konsisten ditegakkan.",
-      "Engagement bukan soal seberapa ramai chat, tapi seberapa banyak anggota yang merasa didengar. Balas pertanyaan dengan tulus, apresiasi kontribusi kecil, dan hindari membiarkan satu suara mendominasi diskusi.",
-      "Event rutin — sekecil apa pun, seperti sesi tanya-jawab mingguan — membantu anggota punya alasan untuk kembali. Konsistensi jadwal lebih penting daripada besarnya acara.",
-    ],
+    format: "Video",
+    videoSrc: SAMPLE_VIDEO_SRC,
   },
 ];
 
