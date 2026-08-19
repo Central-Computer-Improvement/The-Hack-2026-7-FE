@@ -3,10 +3,18 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
+import CategoryFilterBar from "@/components/layout/CategoryFilterBar";
 import DashboardTabs, { type DashboardTab } from "@/components/dashboard/DashboardTabs";
 import JobFilterBar from "@/components/lowongan/JobFilterBar";
 import JobGrid from "@/components/lowongan/JobGrid";
-import { DEFAULT_FILTERS as DEFAULT_JOB_FILTERS, JOB_LISTINGS, buildCariKerjaLinkDropdown, type JobFilters } from "@/components/lowongan/jobsData";
+import {
+  ALL_CATEGORY,
+  DEFAULT_FILTERS as DEFAULT_JOB_FILTERS,
+  JOB_CATEGORY_TABS,
+  JOB_LISTINGS,
+  buildCariKerjaLinkDropdown,
+  type JobFilters,
+} from "@/components/lowongan/jobsData";
 import KursusFilter from "@/components/kursus/KursusFilter";
 import KursusGrid from "@/components/kursus/KursusGrid";
 import { DEFAULT_FILTERS as DEFAULT_COURSE_FILTERS, COURSE_LISTINGS, buildBelajarKursusLinkDropdown, type CourseFilters } from "@/components/kursus/coursesData";
@@ -73,6 +81,21 @@ export default function DashboardPage() {
           tab === "pekerjaan"
             ? setJobFilters((current) => ({ ...current, navSearch: query }))
             : setCourseFilters((current) => ({ ...current, navSearch: query }))
+        }
+      />
+      <CategoryFilterBar
+        categories={JOB_CATEGORY_TABS}
+        active={
+          (tab === "pekerjaan" ? jobFilters.category : courseFilters.category) === ALL_CATEGORY
+            ? undefined
+            : tab === "pekerjaan"
+              ? jobFilters.category
+              : courseFilters.category
+        }
+        onSelect={(category) =>
+          tab === "pekerjaan"
+            ? setJobFilters((current) => ({ ...current, category: category ?? ALL_CATEGORY }))
+            : setCourseFilters((current) => ({ ...current, category: category ?? ALL_CATEGORY }))
         }
       />
 
