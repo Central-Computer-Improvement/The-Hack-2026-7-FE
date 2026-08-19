@@ -2,8 +2,8 @@ import { NotificationCategory } from "@/types/notification";
 
 const TABS: { key: NotificationCategory; label: string }[] = [
     { key: "all", label: "Semua" },
-    { key: "job", label: "Pekerjaan" },
-    { key: "mention", label: "Mention" },
+    { key: "lamaran", label: "Lamaran" },
+    { key: "lainnya", label: "Lainnya" },
 ];
 
 interface NotificationTabsProps {
@@ -22,10 +22,11 @@ export default function NotificationTabs({ active, onChange }: NotificationTabsP
                         type="button"
                         onClick={() => onChange(tab.key)}
                         className={`flex-1 rounded-xl py-2.5 text-sm font-semibold transition-all duration-200 active:scale-95 sm:text-base
-              ${isActive
-                                ? "bg-gradient-to-r from-[#3CD8FF] to-[#0A66C2] text-white shadow-md shadow-[#0C7FF2]/20"
-                                : "text-[#0A66C2]/60 hover:bg-[#f0f9ff]"
-                            }`}
+              ${
+                  isActive
+                      ? "bg-gradient-to-r from-[#0C7FF2] to-[#3CD8FF] text-white shadow-md shadow-[#0C7FF2]/20"
+                      : "text-[#0A66C2]/60 hover:bg-[#f0f9ff]"
+              }`}
                     >
                         {tab.label}
                     </button>

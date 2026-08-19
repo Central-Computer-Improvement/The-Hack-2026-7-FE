@@ -1,49 +1,57 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Notification, NotificationCategory } from "@/types/notification";
+import { useEffect, useMemo, useState } from "react";
+import { categoryOf, titleOf, Notification, NotificationCategory } from "@/types/notification";
 import { getNotifications, markNotificationAsRead } from "@/lib/api/notifications";
 import NotificationItem from "./NotificationItem";
 import NotificationTabs from "./NotificationTabs";
 
-export default function NotificationList({ onNotificationRead }: { onNotificationRead?: () => void }) {
+export default function NotificationList({ onUnreadCountChange }: { onUnreadCountChange?: (count: number) => void }) {
     const [activeTab, setActiveTab] = useState<NotificationCategory>("all");
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
+    // Fetched once, not per tab: the backend returns the user's whole list and
+    // ignores any category param, so tab switching filters what's already here.
     useEffect(() => {
-        let isMounted = true;
+        let cancelled = false;
 
-        async function fetchData() {
-            setIsLoading(true);
-            setError(null);
-            try {
-                const data = await getNotifications(activeTab);
-                if (isMounted) setNotifications(data);
-            } catch (err) {
-                if (isMounted) setError("Gagal memuat notifikasi. Coba lagi nanti.");
-            } finally {
-                if (isMounted) setIsLoading(false);
-            }
-        }
+        getNotifications()
+            .then((data) => {
+                if (cancelled) return;
+                setNotifications(data);
+                onUnreadCountChange?.(data.filter((n) => !n.is_read).length);
+            })
+            .catch(() => {
+                if (!cancelled) setError("Gagal memuat notifikasi. Coba lagi nanti.");
+            })
+            .finally(() => {
+                if (!cancelled) setIsLoading(false);
+            });
 
-        fetchData();
         return () => {
-            isMounted = false;
+            cancelled = true;
         };
-    }, [activeTab]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on mount; onUnreadCountChange is a stable page-level setter
+    }, []);
+
+    const visible = useMemo(
+        () => (activeTab === "all" ? notifications : notifications.filter((n) => categoryOf(n) === activeTab)),
+        [notifications, activeTab],
+    );
 
     async function handleItemClick(notif: Notification) {
-        if (notif.isRead) return;
+        if (notif.is_read) return;
         try {
             await markNotificationAsRead(notif.id);
-            setNotifications((prev) =>
-                prev.map((n) => (n.id === notif.id ? { ...n, isRead: true } : n))
-            );
-            onNotificationRead?.();
+            setNotifications((prev) => {
+                const next = prev.map((n) => (n.id === notif.id ? { ...n, is_read: true } : n));
+                onUnreadCountChange?.(next.filter((n) => !n.is_read).length);
+                return next;
+            });
         } catch {
-            // silent fail, gak perlu block UI
+            // Silent — failing to mark one as read isn't worth blocking the UI.
         }
     }
 
@@ -67,11 +75,9 @@ export default function NotificationList({ onNotificationRead }: { onNotificatio
                         </div>
                     )}
 
-                    {!isLoading && error && (
-                        <p className="p-6 text-center text-sm text-red-500">{error}</p>
-                    )}
+                    {!isLoading && error && <p className="p-6 text-center text-sm text-red-500">{error}</p>}
 
-                    {!isLoading && !error && notifications.length === 0 && (
+                    {!isLoading && !error && visible.length === 0 && (
                         <div className="flex h-full flex-col items-center justify-center gap-2 p-10 text-center">
                             <span className="text-3xl">🔔</span>
                             <p className="text-[#9ca3af]">Belum ada notifikasi.</p>
@@ -80,15 +86,14 @@ export default function NotificationList({ onNotificationRead }: { onNotificatio
 
                     {!isLoading &&
                         !error &&
-                        notifications.map((notif) => (
+                        visible.map((notif) => (
                             <NotificationItem
                                 key={notif.id}
-                                name={notif.actor.name}
-                                avatarUrl={notif.actor.avatarUrl}
+                                title={titleOf(notif)}
                                 message={notif.message}
-                                isRead={notif.isRead}
-                                createdAt={notif.createdAt}
-                                category={notif.category}
+                                isRead={notif.is_read}
+                                createdAt={notif.created_at}
+                                category={categoryOf(notif)}
                                 onClick={() => handleItemClick(notif)}
                             />
                         ))}

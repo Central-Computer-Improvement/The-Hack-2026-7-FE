@@ -1,15 +1,24 @@
 import { apiFetch } from "@/lib/api";
-import { Notification, NotificationCategory } from "@/types/notification";
+import { Notification } from "@/types/notification";
 
-export async function getNotifications(category: NotificationCategory = "all"): Promise<Notification[]> {
-    const query = category !== "all" ? `?category=${category}` : "";
-    const { data } = await apiFetch<{ data: Notification[] }>(`/notifications${query}`, {
+/**
+ * Fetches every notification for the signed-in user.
+ *
+ * There is no category/type filtering server-side — `NotificationController@index`
+ * returns the user's full list — so callers filter client-side instead of
+ * refetching per tab.
+ */
+export async function getNotifications(): Promise<Notification[]> {
+    const { data } = await apiFetch<{ data: Notification[] }>("/notifications", {
         method: "GET",
         cache: "no-store",
     });
     return data;
 }
 
-export async function markNotificationAsRead(id: string): Promise<void> {
-    await apiFetch<void>(`/notifications/${id}/read`, { method: "PATCH" });
+/** Backend route is `PUT /notifications/{id}` (not PATCH) and always marks as read. */
+export async function markNotificationAsRead(id: number): Promise<void> {
+    await apiFetch<{ data: { id: number; is_read: boolean } }>(`/notifications/${id}`, {
+        method: "PUT",
+    });
 }

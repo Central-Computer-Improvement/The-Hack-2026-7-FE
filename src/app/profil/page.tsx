@@ -8,29 +8,30 @@ import CategoryFilterBar from "@/components/layout/CategoryFilterBar";
 import ProfileAvatar from "@/components/layout/ProfileAvatar";
 import { inter, plusJakartaSans } from "@/lib/fonts";
 import { getStoredUser, type AuthUser } from "@/lib/api";
+import { getProfile, updateProfile } from "@/lib/api/profile";
 
-type ProfileField = { label: string; name: string; type?: string };
+type ProfileField = { label: string; name: keyof FormState; type?: string; placeholder?: string };
 
-// Field-field form Informasi Pribadi, di-render lewat .map().
+/**
+ * Only fields the backend actually stores (`ProfileController@update` accepts
+ * name/phone/education/bio/skills). The form used to also ask for first/last
+ * name, birth date, address and social media — none of which exist in the
+ * schema, so everything typed there was silently discarded on save.
+ */
+type FormState = {
+  name: string;
+  phone: string;
+  education: string;
+  bio: string;
+  skills: string;
+};
+
+const EMPTY_FORM: FormState = { name: "", phone: "", education: "", bio: "", skills: "" };
+
 const personalFields: ProfileField[] = [
-  { label: "Nama depan", name: "firstName" },
-  { label: "Nama Belakang", name: "lastName" },
-  { label: "Tanggal Lahir", name: "birthDate", type: "date" },
-  { label: "Alamat", name: "address" },
-  { label: "No Telepon", name: "phone" },
-  { label: "Email", name: "email", type: "email" },
-  { label: "Sosial Media", name: "socialMedia" },
-  { label: "Pendidikan Terakhir", name: "education" },
-];
-
-// Field untuk form Dokumen (riwayat kegiatan/prestasi).
-const documentFields: ProfileField[] = [
-  { label: "Nama Kegiatan", name: "activityName" },
-  { label: "Tingkat", name: "level" },
-  { label: "Tahun", name: "year" },
-  { label: "Penyelenggara", name: "organizer" },
-  { label: "Peringkat", name: "rank" },
-  { label: "Lokasi", name: "location" },
+  { label: "Nama Lengkap", name: "name", placeholder: "Nama sesuai identitas" },
+  { label: "No Telepon", name: "phone", placeholder: "08xxxxxxxxxx" },
+  { label: "Pendidikan Terakhir", name: "education", placeholder: "Contoh: S1 Teknik Informatika" },
 ];
 
 function subscribeToSession() {
@@ -41,27 +42,16 @@ function getServerSnapshot(): AuthUser | null {
   return null;
 }
 
-/** Seeds the form with whatever the account already has (phone/email/education
- * come straight from the session) instead of leaving it blank or fake. */
-function buildInitialFormData(user: AuthUser): Record<string, string> {
-  return {
-    email: user.email ?? "",
-    phone: user.phone ?? "",
-    education: user.education ?? "",
-  };
-}
-
 export default function ProfilePage() {
   const router = useRouter();
   const user = useSyncExternalStore(subscribeToSession, getStoredUser, getServerSnapshot);
   const [isMounted, setIsMounted] = useState(false);
-  const [activeTab, setActiveTab] = useState<"informasi" | "dokumen">("informasi");
-  // Lazily seeded from the session — safe even though it reads `user` because
-  // this page renders `null` until `isMounted` flips true below, so the
-  // mismatched server/client value never actually reaches the DOM.
-  const [formData, setFormData] = useState<Record<string, string>>(() =>
-    user ? buildInitialFormData(user) : {},
-  );
+  const [activeTab, setActiveTab] = useState<"informasi" | "keahlian">("informasi");
+  const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [savedAt, setSavedAt] = useState<number | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => setIsMounted(true), 0);
@@ -74,19 +64,69 @@ export default function ProfilePage() {
     }
   }, [isMounted, user, router]);
 
-  function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
-    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  // Load the authoritative profile from the backend rather than trusting the
+  // cached login payload, which has no `skills` and may be stale.
+  useEffect(() => {
+    if (!isMounted || !user) return;
+    let cancelled = false;
+
+    getProfile()
+      .then((profile) => {
+        if (cancelled) return;
+        setForm({
+          name: profile.name ?? "",
+          phone: profile.phone ?? "",
+          education: profile.education ?? "",
+          bio: profile.bio ?? "",
+          skills: (profile.skills ?? []).map((s) => s.name).join(", "),
+        });
+      })
+      .catch(() => {
+        if (!cancelled) setError("Gagal memuat profil. Coba muat ulang halaman.");
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isMounted, user]);
+
+  function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
   }
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    console.log("Data yang dikirim:", formData);
-    // TODO: sambungkan ke API update profil
+    setIsSaving(true);
+    setError(null);
+    try {
+      await updateProfile({
+        name: form.name.trim(),
+        phone: form.phone.trim() || null,
+        education: form.education.trim() || null,
+        bio: form.bio.trim() || null,
+        skills: form.skills
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean),
+      });
+      setSavedAt(Date.now());
+    } catch {
+      setError("Gagal menyimpan profil. Coba lagi nanti.");
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   if (!isMounted || !user) {
     return null;
   }
+
+  const inputClass =
+    "w-full rounded-lg border border-[#e0e0e0] bg-white px-4 py-3 text-sm text-[#12161c] outline-none placeholder:text-[#9ca3af] focus:border-[#0C7FF2] focus:ring-2 focus:ring-[#0C7FF2]/20";
 
   return (
     <div
@@ -95,16 +135,16 @@ export default function ProfilePage() {
       <Navbar user={{ name: user.name }} notificationCount={0} />
       <CategoryFilterBar />
 
-      {/* ===== KONTEN UTAMA ===== */}
       <main className="mx-auto max-w-6xl px-4 py-8">
         <div className="rounded-3xl bg-gradient-to-r from-[#3CD8FF] via-[#2FBAEF] to-[#0A66C2] p-2">
           <div className="grid grid-cols-1 gap-0 rounded-[1.4rem] bg-white md:grid-cols-[280px_1fr]">
             {/* ===== SIDEBAR KIRI ===== */}
             <div className="flex flex-col items-center gap-4 rounded-l-[1.4rem] bg-white p-8">
               <ProfileAvatar user={{ name: user.name }} href="/profil" size={128} />
-              <h2 className="font-[family-name:var(--font-plus-jakarta)] text-xl font-bold text-[#12161c]">
-                {user.name}
+              <h2 className="text-center font-[family-name:var(--font-plus-jakarta)] text-xl font-bold text-[#12161c]">
+                {form.name || user.name}
               </h2>
+              <p className="-mt-2 text-center text-[13px] text-[#667085]">{user.email}</p>
 
               <Link
                 href="/riwayat-lamaran"
@@ -112,104 +152,122 @@ export default function ProfilePage() {
               >
                 Riwayat Lamaran
               </Link>
-              <button
-                type="button"
-                disabled
-                title="Belum tersedia"
-                className="w-full cursor-not-allowed rounded-xl border border-[#e0e0e0] py-2.5 text-sm font-medium text-[#9ca3af]"
+              <Link
+                href="/notifications"
+                className="w-full rounded-xl border border-[#e0e0e0] py-2.5 text-center text-sm font-medium text-[#374151] transition-colors hover:bg-[#f3f4f6]"
               >
-                Status Lamaran
-              </button>
+                Notifikasi
+              </Link>
             </div>
 
             {/* ===== KONTEN KANAN ===== */}
             <div className="rounded-r-[1.4rem] bg-[#f9fafb] p-8">
-              {/* Tabs */}
               <div className="mb-8 flex gap-4">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("informasi")}
-                  className={`rounded-full px-6 py-2.5 text-sm font-semibold transition-colors ${
-                    activeTab === "informasi"
-                      ? "bg-gradient-to-r from-[#0C7FF2] to-[#3CD8FF] text-white shadow"
-                      : "bg-[#e5e7eb] text-[#6b7280]"
-                  }`}
-                >
-                  Informasi Pribadi
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("dokumen")}
-                  className={`rounded-full px-6 py-2.5 text-sm font-semibold transition-colors ${
-                    activeTab === "dokumen"
-                      ? "bg-gradient-to-r from-[#0C7FF2] to-[#3CD8FF] text-white shadow"
-                      : "bg-[#e5e7eb] text-[#6b7280]"
-                  }`}
-                >
-                  Dokumen
-                </button>
+                {(["informasi", "keahlian"] as const).map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => setActiveTab(tab)}
+                    className={`rounded-full px-6 py-2.5 text-sm font-semibold transition-colors ${
+                      activeTab === tab
+                        ? "bg-gradient-to-r from-[#0C7FF2] to-[#3CD8FF] text-white shadow"
+                        : "bg-[#e5e7eb] text-[#6b7280]"
+                    }`}
+                  >
+                    {tab === "informasi" ? "Informasi Pribadi" : "Keahlian & Bio"}
+                  </button>
+                ))}
               </div>
 
-              {/* Form Informasi Pribadi */}
-              {activeTab === "informasi" && (
+              {error ? (
+                <p className="mb-6 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-600">{error}</p>
+              ) : null}
+
+              {isLoading ? (
+                <div className="flex flex-col gap-6">
+                  {[...Array(3)].map((_, i) => (
+                    <div key={i} className="h-16 animate-pulse rounded-lg bg-[#f3f4f6]" />
+                  ))}
+                </div>
+              ) : (
                 <form onSubmit={handleSubmit}>
-                  <div className="grid grid-cols-1 gap-x-10 gap-y-6 md:grid-cols-2">
-                    {personalFields.map((field) => (
-                      <div key={field.name}>
-                        <label htmlFor={field.name} className="mb-2 block text-sm font-semibold text-[#374151]">
-                          {field.label}
+                  {activeTab === "informasi" ? (
+                    <div className="grid grid-cols-1 gap-x-10 gap-y-6 md:grid-cols-2">
+                      {personalFields.map((field) => (
+                        <div key={field.name}>
+                          <label htmlFor={field.name} className="mb-2 block text-sm font-semibold text-[#374151]">
+                            {field.label}
+                          </label>
+                          <input
+                            id={field.name}
+                            name={field.name}
+                            type={field.type || "text"}
+                            value={form[field.name]}
+                            onChange={handleChange}
+                            placeholder={field.placeholder}
+                            className={inputClass}
+                          />
+                        </div>
+                      ))}
+                      <div>
+                        <label htmlFor="email" className="mb-2 block text-sm font-semibold text-[#374151]">
+                          Email
                         </label>
                         <input
-                          id={field.name}
-                          name={field.name}
-                          type={field.type || "text"}
-                          value={formData[field.name] || ""}
-                          onChange={handleChange}
-                          className="w-full rounded-lg border border-[#e0e0e0] bg-white px-4 py-3 text-sm text-[#12161c] outline-none placeholder:text-[#9ca3af] focus:border-[#0C7FF2] focus:ring-2 focus:ring-[#0C7FF2]/20"
+                          id="email"
+                          value={user.email}
+                          readOnly
+                          title="Email tidak bisa diubah"
+                          className={`${inputClass} cursor-not-allowed bg-[#f3f4f6] text-[#667085]`}
                         />
                       </div>
-                    ))}
-                  </div>
-
-                  <div className="mt-10 flex justify-center">
-                    <button
-                      type="submit"
-                      className="rounded-full bg-gradient-to-r from-[#0A66C2] to-[#0078F0] px-10 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-                    >
-                      Perbarui
-                    </button>
-                  </div>
-                </form>
-              )}
-
-              {/* Form Dokumen (riwayat kegiatan/prestasi) */}
-              {activeTab === "dokumen" && (
-                <form onSubmit={handleSubmit}>
-                  <div className="grid grid-cols-1 gap-x-10 gap-y-6 md:grid-cols-2">
-                    {documentFields.map((field) => (
-                      <div key={field.name}>
-                        <label htmlFor={field.name} className="mb-2 block text-sm font-semibold text-[#374151]">
-                          {field.label}
+                    </div>
+                  ) : (
+                    <div className="flex flex-col gap-6">
+                      <div>
+                        <label htmlFor="skills" className="mb-2 block text-sm font-semibold text-[#374151]">
+                          Keahlian
                         </label>
                         <input
-                          id={field.name}
-                          name={field.name}
-                          type={field.type || "text"}
-                          value={formData[field.name] || ""}
+                          id="skills"
+                          name="skills"
+                          value={form.skills}
                           onChange={handleChange}
-                          className="w-full rounded-lg border border-[#e0e0e0] bg-white px-4 py-3 text-sm text-[#12161c] outline-none placeholder:text-[#9ca3af] focus:border-[#0C7FF2] focus:ring-2 focus:ring-[#0C7FF2]/20"
+                          placeholder="Pisahkan dengan koma, contoh: React, Figma, SEO"
+                          className={inputClass}
+                        />
+                        <p className="mt-1.5 text-[12px] text-[#9ca3af]">
+                          Keahlian dipakai untuk rekomendasi karir dan kursus yang sesuai.
+                        </p>
+                      </div>
+                      <div>
+                        <label htmlFor="bio" className="mb-2 block text-sm font-semibold text-[#374151]">
+                          Bio
+                        </label>
+                        <textarea
+                          id="bio"
+                          name="bio"
+                          value={form.bio}
+                          onChange={handleChange}
+                          rows={5}
+                          placeholder="Ceritakan sedikit tentang dirimu..."
+                          className={`${inputClass} resize-none`}
                         />
                       </div>
-                    ))}
-                  </div>
+                    </div>
+                  )}
 
-                  <div className="mt-10 flex justify-center">
+                  <div className="mt-10 flex flex-col items-center gap-2">
                     <button
                       type="submit"
-                      className="rounded-full bg-gradient-to-r from-[#0A66C2] to-[#0078F0] px-10 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+                      disabled={isSaving}
+                      className="rounded-full bg-gradient-to-r from-[#0A66C2] to-[#0078F0] px-10 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      Unggah
+                      {isSaving ? "Menyimpan..." : "Perbarui"}
                     </button>
+                    {savedAt && !isSaving ? (
+                      <p className="text-[13px] font-semibold text-[#10b981]">Profil tersimpan ✓</p>
+                    ) : null}
                   </div>
                 </form>
               )}

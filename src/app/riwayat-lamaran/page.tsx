@@ -2,23 +2,18 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
 import CategoryFilterBar from "@/components/layout/CategoryFilterBar";
 import { inter, plusJakartaSans } from "@/lib/fonts";
 import { getStoredUser, type AuthUser } from "@/lib/api";
-
-// Dummy riwayat lamaran — belum ada endpoint riwayat-lamaran di backend,
-// swap for real data once it exists (sama pola dengan JOB_LISTINGS dkk).
-const applicationsData = [
-  {
-    id: 1,
-    company: "PT Telkomsel",
-  },
-  {
-    id: 2,
-    company: "PT Jaya Abadi",
-  },
-];
+import { deleteApplication, getApplications } from "@/lib/api/applications";
+import {
+  APPLICATION_STATUS_LABEL,
+  EMPLOYMENT_TYPE_LABEL,
+  type Application,
+  type ApplicationStatus,
+} from "@/types/application";
 
 function subscribeToSession() {
   return () => {};
@@ -28,11 +23,27 @@ function getServerSnapshot(): AuthUser | null {
   return null;
 }
 
+/** Status pill colours — accepted/rejected read as outcomes, the rest as in-progress. */
+const STATUS_STYLE: Record<ApplicationStatus, string> = {
+  Pending: "bg-[#f3f4f6] text-[#667085]",
+  Reviewed: "bg-[#e0f2fe] text-[#0A66C2]",
+  Interview: "bg-[#e0f2fe] text-[#0C7FF2]",
+  Accepted: "bg-emerald-50 text-emerald-700",
+  Rejected: "bg-red-50 text-red-600",
+};
+
+function formatDate(iso: string) {
+  return new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+}
+
 export default function RiwayatLamaranPage() {
   const router = useRouter();
   const user = useSyncExternalStore(subscribeToSession, getStoredUser, getServerSnapshot);
   const [isMounted, setIsMounted] = useState(false);
-  const [applications, setApplications] = useState(applicationsData);
+  const [applications, setApplications] = useState<Application[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => setIsMounted(true), 0);
@@ -45,13 +56,36 @@ export default function RiwayatLamaranPage() {
     }
   }, [isMounted, user, router]);
 
-  function handleMarkLatest(id: number) {
-    console.log("Mark as latest:", id);
-    // TODO: connect to API
-  }
+  useEffect(() => {
+    if (!isMounted || !user) return;
+    let cancelled = false;
 
-  function handleDelete(id: number) {
-    setApplications((prev) => prev.filter((app) => app.id !== id));
+    getApplications()
+      .then((data) => {
+        if (!cancelled) setApplications(data);
+      })
+      .catch(() => {
+        if (!cancelled) setError("Gagal memuat riwayat lamaran. Coba lagi nanti.");
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isMounted, user]);
+
+  async function handleDelete(id: number) {
+    setDeletingId(id);
+    try {
+      await deleteApplication(id);
+      setApplications((prev) => prev.filter((app) => app.id !== id));
+    } catch {
+      setError("Gagal menghapus lamaran. Coba lagi nanti.");
+    } finally {
+      setDeletingId(null);
+    }
   }
 
   if (!isMounted || !user) {
@@ -65,11 +99,9 @@ export default function RiwayatLamaranPage() {
       <Navbar user={{ name: user.name }} notificationCount={0} />
       <CategoryFilterBar />
 
-      {/* ===== KONTEN UTAMA ===== */}
       <main className="mx-auto max-w-6xl px-4 py-8">
         <div className="rounded-3xl bg-gradient-to-r from-[#3CD8FF] via-[#2FBAEF] to-[#0A66C2] p-6">
           <div className="rounded-3xl bg-white p-8 md:p-12">
-            {/* Title badge */}
             <div className="mb-8 flex justify-center">
               <div className="rounded-full bg-gradient-to-r from-[#0C7FF2] to-[#3CD8FF] px-8 py-3 text-center">
                 <h1 className="font-[family-name:var(--font-plus-jakarta)] text-xl font-semibold text-white">
@@ -78,54 +110,73 @@ export default function RiwayatLamaranPage() {
               </div>
             </div>
 
-            {/* Subtitle */}
-            <h2 className="mb-8 text-xl font-bold text-[#12161c]">Semua Terbaru</h2>
+            <h2 className="mb-8 text-xl font-bold text-[#12161c]">Semua Lamaran</h2>
 
-            {/* Applications list */}
-            <div className="space-y-4">
-              {applications.length > 0 ? (
-                applications.map((app) => (
+            {error ? (
+              <p className="mb-6 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-600">{error}</p>
+            ) : null}
+
+            {isLoading ? (
+              <div className="flex flex-col gap-4">
+                {[...Array(2)].map((_, i) => (
+                  <div key={i} className="h-24 animate-pulse rounded-2xl bg-[#f3f4f6]" />
+                ))}
+              </div>
+            ) : applications.length > 0 ? (
+              <div className="space-y-4">
+                {applications.map((app) => (
                   <div
                     key={app.id}
-                    className="flex items-center justify-between rounded-2xl bg-[#f3f4f6] px-8 py-5 transition-shadow hover:shadow-md"
+                    className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#f9fafb] px-6 py-5 ring-1 ring-[#e5e7eb] transition-shadow hover:shadow-md sm:px-8"
                   >
-                    {/* Left: Icon & Company name */}
-                    <div className="flex items-center gap-6">
-                      {/* Envelope icon */}
-                      <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-[#0A66C2] text-xl">
+                    <div className="flex min-w-0 items-center gap-5">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#0A66C2] text-xl">
                         ✉️
                       </div>
 
-                      {/* Company name */}
-                      <h3 className="text-lg font-semibold text-[#12161c]">{app.company}</h3>
+                      <div className="min-w-0">
+                        <h3 className="truncate text-lg font-semibold text-[#12161c]">
+                          {app.jobPosting?.title ?? "Lowongan tidak tersedia"}
+                        </h3>
+                        <p className="mt-0.5 truncate text-[13px] text-[#667085]">
+                          {app.jobPosting?.company?.company_name ?? "—"}
+                          {app.jobPosting ? ` · ${EMPLOYMENT_TYPE_LABEL[app.jobPosting.employment_type]}` : ""}
+                          {app.jobPosting?.location ? ` · ${app.jobPosting.location}` : ""}
+                        </p>
+                        <p className="mt-1 text-[12px] text-[#9ca3af]">Dilamar pada {formatDate(app.applied_date)}</p>
+                      </div>
                     </div>
 
-                    {/* Right: Buttons */}
-                    <div className="flex items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => handleMarkLatest(app.id)}
-                        className="rounded-full bg-gradient-to-r from-[#0A66C2] to-[#0078F0] px-6 py-2 text-sm font-semibold text-white transition-all hover:scale-105 hover:shadow-lg active:scale-95"
+                    <div className="flex shrink-0 items-center gap-3">
+                      <span
+                        className={`rounded-full px-4 py-1.5 text-[12.5px] font-semibold ${STATUS_STYLE[app.status]}`}
                       >
-                        Terbaru
-                      </button>
+                        {APPLICATION_STATUS_LABEL[app.status]}
+                      </span>
                       <button
                         type="button"
                         onClick={() => handleDelete(app.id)}
-                        className="rounded-full bg-gradient-to-r from-red-500 to-red-600 px-6 py-2 text-sm font-semibold text-white transition-all hover:scale-105 hover:shadow-lg active:scale-95"
+                        disabled={deletingId === app.id}
+                        className="rounded-full bg-gradient-to-r from-red-500 to-red-600 px-6 py-2 text-sm font-semibold text-white transition-all hover:scale-105 hover:shadow-lg active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100"
                       >
-                        Hapus
+                        {deletingId === app.id ? "Menghapus..." : "Hapus"}
                       </button>
                     </div>
                   </div>
-                ))
-              ) : (
-                <div className="flex flex-col items-center justify-center py-16 text-center">
-                  <span className="mb-4 text-5xl">📭</span>
-                  <p className="text-lg text-[#9ca3af]">Belum ada riwayat lamaran</p>
-                </div>
-              )}
-            </div>
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
+                <span className="text-5xl">📭</span>
+                <p className="text-lg text-[#9ca3af]">Belum ada riwayat lamaran</p>
+                <Link
+                  href="/manajemen-lowongan"
+                  className="text-[14px] font-semibold text-[#0C7FF2] no-underline hover:text-[#0a6cd1]"
+                >
+                  Cari lowongan sekarang →
+                </Link>
+              </div>
+            )}
           </div>
         </div>
       </main>
