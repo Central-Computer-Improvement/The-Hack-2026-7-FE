@@ -6,7 +6,7 @@ import { getNotifications, markNotificationAsRead } from "@/lib/api/notification
 import NotificationItem from "./NotificationItem";
 import NotificationTabs from "./NotificationTabs";
 
-export default function NotificationList() {
+export default function NotificationList({ onNotificationRead }: { onNotificationRead?: () => void }) {
     const [activeTab, setActiveTab] = useState<NotificationCategory>("all");
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -41,6 +41,7 @@ export default function NotificationList() {
             setNotifications((prev) =>
                 prev.map((n) => (n.id === notif.id ? { ...n, isRead: true } : n))
             );
+            onNotificationRead?.();
         } catch {
             // silent fail, gak perlu block UI
         }
@@ -49,14 +50,14 @@ export default function NotificationList() {
     return (
         <div className="flex flex-1 flex-col gap-4">
             <div className="flex items-center justify-between px-1">
-                <h1 className="font-[family-name:var(--font-plus-jakarta)] text-xl font-bold text-white drop-shadow-sm">
+                <h1 className="font-[family-name:var(--font-plus-jakarta)] text-xl font-bold text-[#12161c]">
                     Notifikasi
                 </h1>
             </div>
 
             <NotificationTabs active={activeTab} onChange={setActiveTab} />
 
-            <div className="flex-1 overflow-hidden rounded-2xl bg-white shadow-sm">
+            <div className="flex-1 overflow-hidden rounded-2xl border border-[#e5e7eb] bg-white shadow-sm">
                 <div className="h-full overflow-y-auto">
                     {isLoading && (
                         <div className="flex flex-col gap-3 p-6">
