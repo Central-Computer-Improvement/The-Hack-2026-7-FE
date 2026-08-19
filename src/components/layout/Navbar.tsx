@@ -82,7 +82,7 @@ export default function Navbar({
   searchPlaceholder = "Cari pekerjaan impianmu",
   onSearch,
   navDropdowns = DEFAULT_NAV_DROPDOWNS,
-  createJobHref = "/jobs/create",
+  createJobHref = "/job-posting",
   createJobLabel = "Buat Lowongan",
   className = "",
 }: NavbarProps) {

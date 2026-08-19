@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 
 // Data kategori menu (pakai emoji biar simpel, gak perlu import icon library)
 const categories = [
@@ -61,19 +62,19 @@ export default function ProfilePage() {
       <header className="border-b border-gray-200 bg-white">
         <div className="mx-auto flex max-w-7xl items-center gap-6 px-6 py-3">
           {/* Logo */}
-          <div className="flex items-center gap-1 text-xl font-bold">
+          <Link href="/homepage" className="flex items-center gap-1 text-xl font-bold">
             <span className="text-blue-500">✈</span>
             <span className="text-gray-900">GraduMate</span>
-          </div>
+          </Link>
 
           {/* Menu */}
           <nav className="flex items-center gap-5 text-sm font-medium text-gray-700">
-            <button className="flex items-center gap-1 hover:text-blue-500">
+            <Link href="/manajemen-lowongan" className="flex items-center gap-1 hover:text-blue-500">
               Cari Kerja <span className="text-xs">▾</span>
-            </button>
-            <button className="flex items-center gap-1 hover:text-blue-500">
+            </Link>
+            <Link href="/kursus" className="flex items-center gap-1 hover:text-blue-500">
               Belajar Kursus <span className="text-xs">▾</span>
-            </button>
+            </Link>
           </nav>
 
           {/* Search bar */}
@@ -87,10 +88,10 @@ export default function ProfilePage() {
 
           {/* Icons */}
           <div className="flex items-center gap-4 text-gray-500">
-            <button aria-label="Lamaran" className="hover:text-blue-500">📄</button>
+            <Link href="/riwayat-lamaran" aria-label="Lamaran" className="hover:text-blue-500">📄</Link>
             <button aria-label="Pesan" className="hover:text-blue-500">✉️</button>
-            <button aria-label="Notifikasi" className="hover:text-blue-500">☰</button>
-            <button aria-label="Profil">
+            <Link href="/notifications" aria-label="Notifikasi" className="hover:text-blue-500">☰</Link>
+            <Link href="/profil" aria-label="Profil">
               <div className="h-8 w-8 overflow-hidden rounded-full bg-gray-200">
                 <img
                   src="https://media.gettyimages.com/id/985138634/photo/portrait-of-smiling-young-man-wearing-eyeglasses.jpg?s=170667a&w=gi&k=20&c=7gLCo_r7kJlt0kQ_eqDne5_Q4q--kV3eqc44rxmtXjk="
@@ -98,10 +99,13 @@ export default function ProfilePage() {
                   className="h-full w-full object-cover"
                 />
               </div>
-            </button>
-            <button className="rounded-full bg-blue-500 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-600">
+            </Link>
+            <Link
+              href="/job-posting"
+              className="rounded-full bg-blue-500 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-600"
+            >
               Buat Lowongan
-            </button>
+            </Link>
           </div>
         </div>
 
@@ -109,13 +113,14 @@ export default function ProfilePage() {
         <div className="border-t border-gray-100">
           <div className="mx-auto flex max-w-7xl items-center gap-6 overflow-x-auto px-6 py-2 text-sm text-gray-600">
             {categories.map((c) => (
-              <button
+              <Link
                 key={c.label}
+                href={`/manajemen-lowongan?category=${encodeURIComponent(c.label)}`}
                 className="flex shrink-0 items-center gap-1.5 hover:text-blue-500"
               >
                 <span>{c.icon}</span>
                 <span>{c.label}</span>
-              </button>
+              </Link>
             ))}
           </div>
         </div>
@@ -137,9 +142,12 @@ export default function ProfilePage() {
               </div>
               <h2 className="text-xl font-bold text-gray-900">Robert Fox</h2>
 
-              <button className="w-full rounded-xl border border-gray-300 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50">
+              <Link
+                href="/riwayat-lamaran"
+                className="w-full rounded-xl border border-gray-300 py-2.5 text-center text-sm font-medium text-gray-700 hover:bg-gray-50"
+              >
                 Riwayat Lamaran
-              </button>
+              </Link>
               <button className="w-full rounded-xl border border-gray-300 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50">
                 Status Lamaran
               </button>

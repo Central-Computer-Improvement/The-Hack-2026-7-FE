@@ -20,7 +20,7 @@ export default function ProfileAvatar({
   className?: string;
 }) {
   const isLoggedIn = Boolean(user);
-  const linkHref = href ?? (isLoggedIn ? "/profile" : "/login");
+  const linkHref = href ?? (isLoggedIn ? "/profil" : "/login");
   const initial = user?.name?.trim().charAt(0).toUpperCase();
 
   return (

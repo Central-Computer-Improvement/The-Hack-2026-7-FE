@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
 import StepIndicator from "@/components/job-posting/StepIndicator";
@@ -10,16 +10,38 @@ import Step3Gallery from "@/components/job-posting/steps/Step3Gallery";
 import JobPostingPreview from "@/components/job-posting/JobPostingPreview";
 import { createEmptyJobPostingForm, JobPostingFormData } from "@/types/jobPosting";
 import { submitJobPosting } from "@/lib/api/jobPostings";
+import { getStoredUser, type AuthUser } from "@/lib/api";
 
 type Step = 1 | 2 | 3;
 
+function subscribeToSession() {
+    return () => {};
+}
+
+function getServerSnapshot(): AuthUser | null {
+    return null;
+}
+
 export default function JobPostingPage() {
     const router = useRouter();
+    const user = useSyncExternalStore(subscribeToSession, getStoredUser, getServerSnapshot);
+    const [isMounted, setIsMounted] = useState(false);
     const [step, setStep] = useState<Step>(1);
     const [formData, setFormData] = useState<JobPostingFormData>(createEmptyJobPostingForm());
     const [showPreview, setShowPreview] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        const timer = setTimeout(() => setIsMounted(true), 0);
+        return () => clearTimeout(timer);
+    }, []);
+
+    useEffect(() => {
+        if (isMounted && !user) {
+            router.replace("/login");
+        }
+    }, [isMounted, user, router]);
 
     function updateFormData(patch: Partial<JobPostingFormData>) {
         setFormData((prev) => ({ ...prev, ...patch }));
@@ -30,6 +52,9 @@ export default function JobPostingPage() {
         setError(null);
         try {
             await submitJobPosting(formData);
+            // Nothing on this page reads the posting back yet (no "my postings"
+            // list), so land somewhere that visibly reflects it was created.
+            router.push("/manajemen-lowongan");
         } catch (err) {
             setError("Gagal menyimpan lowongan. Coba lagi nanti.");
         } finally {
@@ -37,10 +62,14 @@ export default function JobPostingPage() {
         }
     }
 
+    if (!isMounted || !user) {
+        return null;
+    }
+
     if (showPreview) {
         return (
             <main className="min-h-screen bg-white">
-                <Navbar />
+                <Navbar user={{ name: user.name }} notificationCount={0} />
                 <div className="px-4 py-8 sm:px-6">
                     <JobPostingPreview formData={formData} onClose={() => setShowPreview(false)} />
                 </div>
@@ -50,7 +79,7 @@ export default function JobPostingPage() {
 
     return (
         <main className="min-h-screen bg-white">
-            <Navbar />
+            <Navbar user={{ name: user.name }} notificationCount={0} />
 
             <div className="px-4 sm:px-6">
                 <StepIndicator currentStep={step} />
