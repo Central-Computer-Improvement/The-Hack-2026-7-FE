@@ -10,8 +10,10 @@ import {
   StarIcon,
   WalletIcon,
 } from "./homeIcons";
+import { isItemSaved, toggleSavedItem, type SavedKind } from "@/lib/savedItems";
 
 export type JobRecommendation = {
+  id?: string;
   title: string;
   description: string;
   salary?: string;
@@ -22,7 +24,10 @@ export type JobRecommendation = {
   featured?: boolean;
   /** Shows a "save to dashboard" toggle in the title row, so the listing doesn't get lost while browsing. */
   manageable?: boolean;
-  onManage?: () => void;
+  /** Which saved-items bucket `id` belongs to — determines where the archive toggle persists. Defaults to "job". */
+  kind?: SavedKind;
+  /** Called with the new saved state whenever the archive toggle is used. */
+  onManage?: (saved: boolean) => void;
 };
 
 /**
@@ -31,6 +36,7 @@ export type JobRecommendation = {
  * Static — no hover/entrance motion.
  */
 export default function JobCard({
+  id,
   title,
   description,
   salary,
@@ -39,9 +45,13 @@ export default function JobCard({
   rating,
   featured,
   manageable,
+  kind = "job",
   onManage,
 }: JobRecommendation) {
-  const [saved, setSaved] = useState(false);
+  // Lazily seeded from localStorage — safe because pages that render
+  // manageable cards (/manajemen-lowongan, /kursus, /dashboard) all gate
+  // rendering behind an `isMounted` check, so this only ever runs client-side.
+  const [saved, setSaved] = useState(() => (id ? isItemSaved(kind, id) : false));
 
   // Cards are sometimes wrapped in a Link (e.g. /kursus, which navigates to
   // a detail page on click) — stop the save toggle from also triggering that
@@ -49,8 +59,10 @@ export default function JobCard({
   function handleToggleSaved(event: MouseEvent) {
     event.preventDefault();
     event.stopPropagation();
-    setSaved((value) => !value);
-    onManage?.();
+    if (!id) return;
+    const nextSaved = toggleSavedItem(kind, id);
+    setSaved(nextSaved);
+    onManage?.(nextSaved);
   }
 
   return (
