@@ -11,10 +11,11 @@ import {
   ALL_CATEGORY,
   DEFAULT_FILTERS as DEFAULT_JOB_FILTERS,
   JOB_CATEGORY_TABS,
-  JOB_LISTINGS,
   buildCariKerjaLinkDropdown,
   type JobFilters,
 } from "@/components/lowongan/jobsData";
+import { getJobPostings } from "@/lib/api/jobPostings";
+import type { JobPosting } from "@/types/application";
 import KursusFilter from "@/components/kursus/KursusFilter";
 import KursusGrid from "@/components/kursus/KursusGrid";
 import { DEFAULT_FILTERS as DEFAULT_COURSE_FILTERS, COURSE_LISTINGS, buildBelajarKursusLinkDropdown, type CourseFilters } from "@/components/kursus/coursesData";
@@ -50,6 +51,9 @@ export default function DashboardPage() {
   const [savedCourseIds, setSavedCourseIds] = useState<string[]>(() => getSavedIds("course"));
   const [jobFilters, setJobFilters] = useState<JobFilters>(DEFAULT_JOB_FILTERS);
   const [courseFilters, setCourseFilters] = useState<CourseFilters>(DEFAULT_COURSE_FILTERS);
+  const [allJobs, setAllJobs] = useState<JobPosting[]>([]);
+  const [isLoadingJobs, setIsLoadingJobs] = useState(true);
+  const [jobsError, setJobsError] = useState<string | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => setIsMounted(true), 0);
@@ -62,11 +66,36 @@ export default function DashboardPage() {
     }
   }, [isMounted, user, router]);
 
+  // Saved jobs are stored as bare ids, so the listing has to be fetched to
+  // resolve them into something renderable. There's no "get many by id"
+  // endpoint, so this pulls the listing and matches locally.
+  useEffect(() => {
+    if (!isMounted || !user) return;
+    let cancelled = false;
+
+    getJobPostings()
+      .then((data) => {
+        if (cancelled) return;
+        setAllJobs(data);
+        setJobsError(null);
+      })
+      .catch(() => {
+        if (!cancelled) setJobsError("Gagal memuat lowongan tersimpan.");
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingJobs(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isMounted, user]);
+
   if (!isMounted || !user) {
     return null;
   }
 
-  const savedJobs = JOB_LISTINGS.filter((job) => savedJobIds.includes(job.id));
+  const savedJobs = allJobs.filter((job) => savedJobIds.includes(String(job.id)));
   const savedCourses = COURSE_LISTINGS.filter((course) => savedCourseIds.includes(course.id));
 
   return (
@@ -106,9 +135,11 @@ export default function DashboardPage() {
           <>
             <JobFilterBar filters={jobFilters} onChange={setJobFilters} />
             <JobGrid
+              jobs={savedJobs}
               manageable
               filters={jobFilters}
-              items={savedJobs}
+              isLoading={isLoadingJobs}
+              error={jobsError}
               onItemToggle={(id, saved) => {
                 if (!saved) setSavedJobIds((current) => current.filter((savedId) => savedId !== id));
               }}

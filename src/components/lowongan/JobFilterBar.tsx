@@ -7,24 +7,21 @@ import {
   ALL_CATEGORY,
   ALL_DURATION,
   ALL_LOCATION,
-  ALL_WORK_TYPE,
   CATEGORY_OPTIONS,
   DURATION_OPTIONS,
-  WORK_TYPE_OPTIONS,
   LOCATION_OPTIONS,
   type JobFilters,
 } from "./jobsData";
 
-type FilterKey = "category" | "duration" | "workType" | "location";
+type FilterKey = "category" | "duration" | "location";
 
 const FIELD_CONFIG: Record<FilterKey, { pillLabel: string; addLabel: string; options: string[]; allValue: string }> = {
   category: { pillLabel: "Kategori:", addLabel: "Kategori", options: CATEGORY_OPTIONS, allValue: ALL_CATEGORY },
-  duration: { pillLabel: "Durasi:", addLabel: "Durasi", options: DURATION_OPTIONS, allValue: ALL_DURATION },
-  workType: { pillLabel: "Cara Kerja:", addLabel: "Cara Kerja", options: WORK_TYPE_OPTIONS, allValue: ALL_WORK_TYPE },
+  duration: { pillLabel: "Tipe:", addLabel: "Tipe Pekerjaan", options: DURATION_OPTIONS, allValue: ALL_DURATION },
   location: { pillLabel: "Lokasi:", addLabel: "Lokasi", options: LOCATION_OPTIONS, allValue: ALL_LOCATION },
 };
 
-const FIELD_ORDER: FilterKey[] = ["category", "duration", "workType", "location"];
+const FIELD_ORDER: FilterKey[] = ["category", "duration", "location"];
 
 export default function JobFilterBar({
   filters,

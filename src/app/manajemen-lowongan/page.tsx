@@ -12,13 +12,18 @@ import JobFilterBar from "@/components/lowongan/JobFilterBar";
 import JobGrid from "@/components/lowongan/JobGrid";
 import {
   ALL_CATEGORY,
+  ALL_DURATION,
+  ALL_LOCATION,
   DEFAULT_FILTERS,
   JOB_CATEGORY_TABS,
   buildCariKerjaDropdown,
+  toEmploymentType,
   type JobFilters,
 } from "@/components/lowongan/jobsData";
 import { buildBelajarKursusLinkDropdown } from "@/components/kursus/coursesData";
 import { CATEGORY_BANNER_CONTENT, DEFAULT_BANNER_CATEGORY } from "@/components/lowongan/categoryContent";
+import { getJobPostings } from "@/lib/api/jobPostings";
+import type { JobPosting } from "@/types/application";
 
 const RELATED_DEGREES = ["S.Ti", "S.Si", "ST.Ti", "ST.Si", "M.Ti", "M.Si"];
 
@@ -41,6 +46,9 @@ export default function ManajemenLowonganPage() {
     ...DEFAULT_FILTERS,
     category: searchParams.get("category") ?? DEFAULT_FILTERS.category,
   }));
+  const [jobs, setJobs] = useState<JobPosting[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => setIsMounted(true), 0);
@@ -52,6 +60,35 @@ export default function ManajemenLowonganPage() {
       router.replace("/login");
     }
   }, [isMounted, user, router]);
+
+  // Refetch whenever a filter the backend understands changes; `category` and
+  // `navSearch` are narrowed client-side in JobGrid instead (no columns for
+  // them), so they deliberately aren't in the dependency list.
+  useEffect(() => {
+    if (!isMounted || !user) return;
+    let cancelled = false;
+
+    getJobPostings({
+      search: filters.search || undefined,
+      location: filters.location === ALL_LOCATION ? undefined : filters.location,
+      employment_type: filters.duration === ALL_DURATION ? undefined : toEmploymentType(filters.duration),
+    })
+      .then((data) => {
+        if (cancelled) return;
+        setJobs(data);
+        setError(null);
+      })
+      .catch(() => {
+        if (!cancelled) setError("Gagal memuat lowongan.");
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isMounted, user, filters.search, filters.location, filters.duration]);
 
   if (!isMounted || !user) {
     return null;
@@ -97,7 +134,17 @@ export default function ManajemenLowonganPage() {
         </div>
 
         {/* Job Grid */}
-        <JobGrid manageable filters={filters} />
+        <JobGrid
+          jobs={jobs}
+          manageable
+          filters={filters}
+          isLoading={isLoading}
+          error={error}
+          emptyState={{
+            title: "Belum ada lowongan",
+            subtitle: "Belum ada lowongan yang dipasang, atau tidak ada yang cocok dengan filtermu.",
+          }}
+        />
       </main>
     </div>
   );
