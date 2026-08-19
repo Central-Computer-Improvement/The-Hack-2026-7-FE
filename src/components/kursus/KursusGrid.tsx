@@ -1,8 +1,8 @@
 import Link from "next/link";
 import JobCard from "@/components/home/JobCard";
-import { ALL_CATEGORY, ALL_DURATION, ALL_FORMAT, COURSE_LISTINGS, type CourseFilters } from "./coursesData";
+import { ALL_CATEGORY, ALL_DURATION, ALL_FORMAT, type CourseFilters, type CourseListing } from "./coursesData";
 
-function matchesFilters(course: (typeof COURSE_LISTINGS)[number], filters: CourseFilters) {
+function matchesFilters(course: CourseListing, filters: CourseFilters) {
   if (filters.category !== ALL_CATEGORY && course.category !== filters.category) return false;
   if (filters.format !== ALL_FORMAT && course.format !== filters.format) return false;
   if (filters.duration !== ALL_DURATION && course.duration !== filters.duration) return false;
@@ -19,20 +19,42 @@ function matchesFilters(course: (typeof COURSE_LISTINGS)[number], filters: Cours
 /** Same card component and grid layout as `lowongan/JobGrid` — `duration` maps to
  * `JobCard`'s clock-icon slot, `rating` renders the star row, both shown together. */
 export default function KursusGrid({
+  courses: allCourses,
   filters,
-  items = COURSE_LISTINGS,
+  isLoading = false,
+  error,
   onItemToggle,
   emptyState,
 }: {
+  courses: CourseListing[];
   filters?: CourseFilters;
-  /** Source list to filter/render — defaults to the full listing. Pass a subset (e.g. saved-only) to reuse this grid elsewhere. */
-  items?: typeof COURSE_LISTINGS;
+  isLoading?: boolean;
+  error?: string | null;
   /** Called with a course's id and its new saved state whenever its archive toggle is used. */
   onItemToggle?: (id: string, saved: boolean) => void;
   /** Overrides the "nothing to show" copy — e.g. for a saved-items list where "no matches" isn't quite right. */
   emptyState?: { title: string; subtitle: string };
 }) {
-  const courses = filters ? items.filter((course) => matchesFilters(course, filters)) : items;
+  if (isLoading) {
+    return (
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {[...Array(4)].map((_, i) => (
+          <div key={i} className="h-[300px] animate-pulse rounded-lg bg-[#f3f4f6]" />
+        ))}
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[#fecaca] bg-red-50 py-16 text-center">
+        <p className="text-[15px] font-semibold text-red-600">{error}</p>
+        <p className="text-[13px] text-red-400">Pastikan server backend sedang berjalan, lalu muat ulang halaman.</p>
+      </div>
+    );
+  }
+
+  const courses = filters ? allCourses.filter((course) => matchesFilters(course, filters)) : allCourses;
 
   if (courses.length === 0) {
     return (

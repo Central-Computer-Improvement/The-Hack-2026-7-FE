@@ -13,10 +13,12 @@ import { getStoredUser, type AuthUser } from "@/lib/api";
 import {
   COURSE_CATEGORY_TABS,
   buildBelajarKursusLinkDropdown,
-  getCourseById,
   getCourseMeta,
   getRelatedCourses,
+  type CourseListing,
 } from "@/components/kursus/coursesData";
+import { getCourses } from "@/lib/api/courses";
+import CoursePlayer from "@/components/kursus/CoursePlayer";
 import { buildCariKerjaLinkDropdown } from "@/components/lowongan/jobsData";
 import { getQuizForCategory } from "@/components/kursus/quizData";
 import { getUserRating, isCourseCompleted, markCourseCompleted, setUserRating } from "@/components/kursus/courseProgress";
@@ -35,14 +37,26 @@ export default function KursusDetailPage() {
   const router = useRouter();
   const params = useParams<{ id: string }>();
   const user = useSyncExternalStore(subscribeToSession, getStoredUser, getServerSnapshot);
-  const course = getCourseById(params.id);
-
   const [isMounted, setIsMounted] = useState(false);
-  // Seeded straight from localStorage on first render — no effect needed
-  // since `course` is already known synchronously above (no async fetch).
-  const [completed, setCompleted] = useState(() => (course ? isCourseCompleted(course.id) : false));
-  const [userRating, setUserRatingState] = useState(() => (course ? getUserRating(course.id) : 0));
+  const [allCourses, setAllCourses] = useState<CourseListing[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [showRatingPicker, setShowRatingPicker] = useState(false);
+  /**
+   * Progress and rating live in localStorage keyed by course id, but the
+   * course itself only exists after the fetch resolves — so they're read
+   * during render (cheap, and this tree only renders client-side) and
+   * overridden in memory once the visitor acts, rather than synced through an
+   * effect. Scoped by id so navigating to another course doesn't inherit it.
+   */
+  const [progressOverride, setProgressOverride] = useState<{
+    courseId: string;
+    completed?: boolean;
+    rating?: number;
+  } | null>(null);
+
+  // Fetches the whole catalogue rather than just this course, because the
+  // "Kursus Yang Serupa" section below needs the others anyway.
+  const course = allCourses.find((c) => c.id === params.id);
 
   useEffect(() => {
     const timer = setTimeout(() => setIsMounted(true), 0);
@@ -55,8 +69,52 @@ export default function KursusDetailPage() {
     }
   }, [isMounted, user, router]);
 
+  useEffect(() => {
+    if (!isMounted || !user) return;
+    let cancelled = false;
+
+    getCourses()
+      .then((data) => {
+        if (!cancelled) setAllCourses(data);
+      })
+      .catch(() => {
+        // Falls through to the "not found" state below, which already offers
+        // a way back to the catalogue.
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isMounted, user]);
+
+  const override = progressOverride?.courseId === course?.id ? progressOverride : null;
+  const completed = override?.completed ?? (course ? isCourseCompleted(course.id) : false);
+  const userRating = override?.rating ?? (course ? getUserRating(course.id) : 0);
+
   if (!isMounted || !user) {
     return null;
+  }
+
+  if (isLoading) {
+    return (
+      <div
+        className={`${inter.variable} ${plusJakartaSans.variable} flex min-h-screen flex-col bg-[#f9fafb] font-[family-name:var(--font-inter)]`}
+      >
+        <Navbar
+          user={{ name: user.name }}
+          notificationCount={0}
+          navDropdowns={[buildCariKerjaLinkDropdown(), buildBelajarKursusLinkDropdown()]}
+        />
+        <main className="mx-auto flex w-full max-w-[840px] flex-1 flex-col gap-6 px-4 pt-6 pb-12 sm:px-6">
+          <div className="h-[455px] animate-pulse rounded-[8px] bg-[#f3f4f6]" />
+          <div className="h-10 w-2/3 animate-pulse rounded bg-[#f3f4f6]" />
+          <div className="h-20 animate-pulse rounded bg-[#f3f4f6]" />
+        </main>
+      </div>
+    );
   }
 
   if (!course) {
@@ -82,26 +140,21 @@ export default function KursusDetailPage() {
   function markDone() {
     if (!course || completed) return;
     markCourseCompleted(course.id);
-    setCompleted(true);
+    setProgressOverride((prev) => ({ ...prev, courseId: course.id, completed: true }));
   }
 
   function handleRate(value: number) {
     if (!course) return;
     setUserRating(course.id, value);
-    setUserRatingState(value);
+    setProgressOverride((prev) => ({ ...prev, courseId: course.id, rating: value }));
     // Collapse back to a compact summary once a rating is picked — no need
     // to keep the 5-star picker open taking up space.
     setShowRatingPicker(false);
   }
 
   const quizQuestions = course.format === "Quiz" ? getQuizForCategory(course.category) : undefined;
-  const meta = getCourseMeta(course.id);
-  const relatedCourses = getRelatedCourses(course);
-  const formattedCreatedAt = new Date(meta.createdAt).toLocaleDateString("id-ID", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  const meta = getCourseMeta(course.title);
+  const relatedCourses = getRelatedCourses(course, allCourses);
 
   return (
     <div
@@ -126,9 +179,12 @@ export default function KursusDetailPage() {
           <div className="flex flex-col gap-4">
             <div className="flex flex-col bg-black lg:h-[455px] rounded-[8px] border-2 border-[#E0E0E0] overflow-hidden">
               {course.format === "Video" ? (
-                <video controls poster={course.imageSrc} onEnded={markDone} className="flex-1 w-full object-cover min-h-0">
-                  <source src={course.videoSrc} type="video/mp4" />
-                </video>
+                <CoursePlayer
+                  videoUrl={course.videoSrc}
+                  title={course.title}
+                  posterUrl={course.imageSrc}
+                  onEnded={markDone}
+                />
               ) : quizQuestions ? (
                 <div className="bg-white h-full overflow-y-auto">
                   <CourseQuiz
@@ -156,7 +212,6 @@ export default function KursusDetailPage() {
               <span className="shrink-0 text-[14px] font-medium text-[#0A66C2]">{meta.authorName}</span>
             </div>
             <div className="flex flex-col gap-2">
-              <p className="text-[16px] font-medium text-[#666666]">Dibuat pada: {formattedCreatedAt}</p>
               <p className="text-[16px] leading-[20px] text-[#333333]">{course.description}</p>
             </div>
           </div>

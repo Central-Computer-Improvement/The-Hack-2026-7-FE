@@ -1,9 +1,10 @@
 /**
- * Dummy course-listing data + filter option lists for the `/kursus` page.
- * Mirrors `src/components/lowongan/jobsData.ts` so the two "Cari Kerja" /
- * "Belajar Kursus" systems behave identically. Photos are royalty-free
- * placeholders from Lorem Picsum (picsum.photos) — swap for real course
- * thumbnails once the backend is wired up.
+ * Types, filter option lists and Navbar/category helpers for the /kursus
+ * pages.
+ *
+ * The catalogue itself comes from the backend (`GET /courses`, see
+ * `lib/api/courses.ts`). This file used to also hold a hardcoded
+ * COURSE_LISTINGS array that stood in for that endpoint.
  */
 
 import { DEFAULT_CATEGORIES } from "@/components/layout/CategoryFilterBar";
@@ -20,7 +21,7 @@ export type CourseListing = {
   imageSrc: string;
   category: string;
   format: CourseFormat;
-  /** Video-format only — a real playable source (public-domain sample; swap for real lesson footage once the backend is wired up). */
+  /** Video lesson source — a YouTube link or a direct video file URL. */
   videoSrc?: string;
 };
 
@@ -32,17 +33,6 @@ export const ALL_DURATION = "Semua Durasi";
 export const CATEGORY_OPTIONS = [ALL_CATEGORY, ...DEFAULT_CATEGORIES.map((c) => c.label)];
 
 export const FORMAT_OPTIONS = [ALL_FORMAT, "Video", "Quiz"];
-
-/**
- * Public-domain sample footage (Big Buck Bunny, Blender Foundation) standing
- * in for real lesson video on every Video-format course.
- *
- * Self-hosted from `public/` on purpose: this used to point at
- * test-videos.co.uk, which meant every video lesson broke if that third-party
- * host was down, rate-limited, or blocked hotlinking — not something to risk
- * during a demo. Swap for real lesson footage once a courses backend exists.
- */
-const SAMPLE_VIDEO_SRC = "/videos/sample-course.mp4";
 
 export const DURATION_OPTIONS = [ALL_DURATION, "< 10 Menit", "10 - 15 Menit", "15 - 30 Menit", "30 - 60 Menit"];
 
@@ -105,175 +95,15 @@ export function buildBelajarKursusLinkDropdown(): NavDropdownConfig {
   };
 }
 
-export function getCourseById(id: string): CourseListing | undefined {
-  return COURSE_LISTINGS.find((course) => course.id === id);
-}
-
-export const COURSE_LISTINGS: CourseListing[] = [
-  {
-    id: "javascript-dari-nol",
-    title: "Belajar JavaScript dari Nol",
-    description: "Dasar-dasar JavaScript modern, dari variabel sampai async/await, dengan latihan praktik langsung.",
-    duration: "30 - 60 Menit",
-    rating: "4.8/5",
-    imageSrc: "https://picsum.photos/seed/javascript-course/600/450",
-    category: "Teknologi & Informasi",
-    format: "Video",
-    videoSrc: SAMPLE_VIDEO_SRC,
-  },
-  {
-    id: "python-data",
-    title: "Dasar-Dasar Python untuk Data",
-    description: "Pengantar Python untuk pemrosesan data — variabel, list, dan library dasar seperti pandas.",
-    duration: "15 - 30 Menit",
-    rating: "4.7/5",
-    imageSrc: "https://picsum.photos/seed/python-course/600/450",
-    category: "Teknologi & Informasi",
-    format: "Video",
-    videoSrc: SAMPLE_VIDEO_SRC,
-  },
-  {
-    id: "figma-uiux",
-    title: "Desain UI/UX dengan Figma",
-    description: "Merancang wireframe hingga prototipe interaktif menggunakan Figma, cocok untuk pemula.",
-    duration: "30 - 60 Menit",
-    rating: "4.9/5",
-    imageSrc: "https://picsum.photos/seed/figma-course/600/450",
-    category: "Grafik & Desain",
-    format: "Video",
-    videoSrc: SAMPLE_VIDEO_SRC,
-  },
-  {
-    id: "seo-pemula",
-    title: "Strategi SEO untuk Pemula",
-    description: "Cara riset kata kunci, optimasi on-page, dan membaca laporan performa website.",
-    duration: "10 - 15 Menit",
-    rating: "4.6/5",
-    imageSrc: "https://picsum.photos/seed/seo-course/600/450",
-    category: "Digital Marketing",
-    format: "Video",
-    videoSrc: SAMPLE_VIDEO_SRC,
-  },
-  {
-    id: "premiere-editing",
-    title: "Editing Video dengan Premiere Pro",
-    description: "Teknik potong, transisi, dan color grading dasar untuk konten YouTube dan media sosial.",
-    duration: "30 - 60 Menit",
-    rating: "4.8/5",
-    imageSrc: "https://picsum.photos/seed/premiere-course/600/450",
-    category: "Vidio & Animasi",
-    format: "Video",
-    videoSrc: SAMPLE_VIDEO_SRC,
-  },
-  {
-    id: "artikel-seo-menjual",
-    title: "Menulis Artikel SEO yang Menjual",
-    description: "Struktur artikel yang ramah mesin pencari sekaligus enak dibaca dan persuasif.",
-    duration: "10 - 15 Menit",
-    rating: "4.5/5",
-    imageSrc: "https://picsum.photos/seed/artikel-course/600/450",
-    category: "Karya Tulis",
-    format: "Video",
-    videoSrc: SAMPLE_VIDEO_SRC,
-  },
-  {
-    id: "mixing-audio-podcast",
-    title: "Dasar Mixing Audio untuk Podcast",
-    description: "Level audio, noise reduction, dan mastering ringan untuk podcast yang enak didengar.",
-    duration: "15 - 30 Menit",
-    rating: "4.7/5",
-    imageSrc: "https://picsum.photos/seed/audio-course/600/450",
-    category: "Musik & Audio",
-    format: "Video",
-    videoSrc: SAMPLE_VIDEO_SRC,
-  },
-  {
-    id: "rencana-bisnis",
-    title: "Membangun Rencana Bisnis dari Nol",
-    description: "Menyusun model bisnis, proyeksi keuangan sederhana, dan pitch deck untuk investor.",
-    duration: "30 - 60 Menit",
-    rating: "4.6/5",
-    imageSrc: "https://picsum.photos/seed/bisnis-course/600/450",
-    category: "Bisnis",
-    format: "Video",
-    videoSrc: SAMPLE_VIDEO_SRC,
-  },
-  {
-    id: "autocad-pemula",
-    title: "Autocad Pemula",
-    description: "Kursus Autocad untuk pemula yang mudah dipahami dan bisa langsung praktik.",
-    duration: "10 - 15 Menit",
-    rating: "4.9/5",
-    imageSrc: "https://picsum.photos/seed/autocad-course/600/450",
-    category: "Desain Interior",
-    format: "Video",
-    videoSrc: SAMPLE_VIDEO_SRC,
-  },
-  {
-    id: "sketchup-pemula",
-    title: "SketchUp Pemula",
-    description: "Belajar membuat model 3D dengan SketchUp untuk pemula, dari nol sampai render sederhana.",
-    duration: "10 - 15 Menit",
-    rating: "4.8/5",
-    imageSrc: "https://picsum.photos/seed/sketchup-course/600/450",
-    category: "Desain Interior",
-    format: "Video",
-    videoSrc: SAMPLE_VIDEO_SRC,
-  },
-  {
-    id: "enscape-rendering",
-    title: "Belajar Rendering Enscape",
-    description: "Cara menggunakan Enscape untuk menghasilkan rendering interior yang realistis dan cepat.",
-    duration: "15 - 30 Menit",
-    rating: "4.8/5",
-    imageSrc: "https://picsum.photos/seed/enscape-course/600/450",
-    category: "Desain Interior",
-    format: "Video",
-    videoSrc: SAMPLE_VIDEO_SRC,
-  },
-  {
-    id: "prompt-engineering",
-    title: "Prompt Engineering untuk Pemula",
-    description: "Menyusun prompt yang efektif untuk chatbot berbasis LLM dan mengevaluasi hasilnya.",
-    duration: "15 - 30 Menit",
-    rating: "4.7/5",
-    imageSrc: "https://picsum.photos/seed/prompt-course/600/450",
-    category: "Layanan AI",
-    format: "Quiz",
-  },
-  {
-    id: "excel-data-analysis",
-    title: "Analisis Data dengan Excel",
-    description: "Pivot table, formula lanjutan, dan visualisasi data untuk laporan bisnis sehari-hari.",
-    duration: "30 - 60 Menit",
-    rating: "4.6/5",
-    imageSrc: "https://picsum.photos/seed/excel-course/600/450",
-    category: "Analisa Data",
-    format: "Quiz",
-  },
-  {
-    id: "komunitas-online",
-    title: "Mengelola Komunitas Online",
-    description: "Strategi menjaga engagement, moderasi, dan event untuk komunitas online yang sehat.",
-    duration: "10 - 15 Menit",
-    rating: "4.5/5",
-    imageSrc: "https://picsum.photos/seed/komunitas-course/600/450",
-    category: "Sosial",
-    format: "Video",
-    videoSrc: SAMPLE_VIDEO_SRC,
-  },
-];
 
 // --- Detail-page metadata ------------------------------------------------
-// Extra info shown on /kursus/[id] (skill level, related careers, software,
-// author/date) that doesn't belong on the listing cards themselves. Kept as
-// a separate id-keyed lookup rather than more CourseListing fields so the
-// listing data above stays focused on what the cards actually render.
+// Extra context shown on /kursus/[id] — skill level, related careers, the
+// software used — that the backend's `courses` table has no columns for.
+// Keyed by title rather than id, because ids are database-assigned now and
+// would drift between environments.
 
 export type CourseMeta = {
   authorName: string;
-  /** ISO date string. */
-  createdAt: string;
   skillLevel: string;
   relatedCareers: string[];
   software: string[];
@@ -281,120 +111,83 @@ export type CourseMeta = {
 
 const DEFAULT_COURSE_META: CourseMeta = {
   authorName: "Tim GraduMate",
-  createdAt: "2026-07-01",
   skillLevel: "Pemula",
   relatedCareers: [],
   software: [],
 };
 
-const COURSE_META: Record<string, CourseMeta> = {
-  "javascript-dari-nol": {
-    authorName: "Tim GraduMate",
-    createdAt: "2026-06-02",
+const COURSE_META: Record<string, Omit<CourseMeta, "authorName">> = {
+  "Belajar JavaScript dari Nol": {
     skillLevel: "Pemula",
     relatedCareers: ["Frontend Developer", "Backend Engineer"],
     software: ["VS Code", "Node.js"],
   },
-  "python-data": {
-    authorName: "Tim GraduMate",
-    createdAt: "2026-06-10",
+  "Dasar-Dasar Python untuk Data": {
     skillLevel: "Pemula",
-    relatedCareers: ["Data Analyst", "Data Scientist Intern"],
+    relatedCareers: ["Data Analyst", "Data Scientist"],
     software: ["Python", "Jupyter Notebook"],
   },
-  "figma-uiux": {
-    authorName: "Tim GraduMate",
-    createdAt: "2026-06-18",
+  "Desain UI/UX dengan Figma": {
     skillLevel: "Pemula",
     relatedCareers: ["UI/UX Designer", "Product Designer"],
     software: ["Figma"],
   },
-  "seo-pemula": {
-    authorName: "Tim GraduMate",
-    createdAt: "2026-06-25",
+  "Strategi SEO untuk Pemula": {
     skillLevel: "Pemula",
     relatedCareers: ["SEO Specialist", "Content Writer"],
     software: ["Google Search Console", "Google Keyword Planner"],
   },
-  "premiere-editing": {
-    authorName: "Tim GraduMate",
-    createdAt: "2026-07-01",
+  "Editing Video dengan Premiere Pro": {
     skillLevel: "Pemula",
     relatedCareers: ["Video Editor", "Motion Graphic Designer"],
     software: ["Adobe Premiere Pro"],
   },
-  "artikel-seo-menjual": {
-    authorName: "Tim GraduMate",
-    createdAt: "2026-07-05",
+  "Menulis Artikel SEO yang Menjual": {
     skillLevel: "Pemula",
     relatedCareers: ["Content Writer", "Copywriter"],
     software: ["Google Docs"],
   },
-  "mixing-audio-podcast": {
-    authorName: "Tim GraduMate",
-    createdAt: "2026-07-09",
+  "Dasar Mixing Audio untuk Podcast": {
     skillLevel: "Pemula",
     relatedCareers: ["Podcast Producer"],
     software: ["Audacity", "Adobe Audition"],
   },
-  "rencana-bisnis": {
-    authorName: "Tim GraduMate",
-    createdAt: "2026-07-14",
+  "Membangun Rencana Bisnis dari Nol": {
     skillLevel: "Menengah",
     relatedCareers: ["Business Development Associate"],
     software: ["Microsoft Excel", "Canva"],
   },
-  "autocad-pemula": {
-    authorName: "Tim GraduMate",
-    createdAt: "2026-07-17",
-    skillLevel: "Pemula",
-    relatedCareers: ["Interior Design Assistant"],
-    software: ["3D Blender"],
-  },
-  "sketchup-pemula": {
-    authorName: "Tim GraduMate",
-    createdAt: "2026-07-20",
+  "SketchUp untuk Desain Interior": {
     skillLevel: "Pemula",
     relatedCareers: ["Interior Design Assistant"],
     software: ["SketchUp"],
   },
-  "enscape-rendering": {
-    authorName: "Tim GraduMate",
-    createdAt: "2026-07-24",
-    skillLevel: "Menengah",
-    relatedCareers: ["Interior Design Assistant"],
-    software: ["Enscape", "SketchUp"],
-  },
-  "prompt-engineering": {
-    authorName: "Tim GraduMate",
-    createdAt: "2026-07-28",
-    skillLevel: "Pemula",
-    relatedCareers: ["AI Prompt Engineer"],
-    software: ["ChatGPT"],
-  },
-  "excel-data-analysis": {
-    authorName: "Tim GraduMate",
-    createdAt: "2026-08-01",
-    skillLevel: "Pemula",
-    relatedCareers: ["Data Analyst", "Business Intelligence Analyst"],
-    software: ["Microsoft Excel"],
-  },
-  "komunitas-online": {
-    authorName: "Tim GraduMate",
-    createdAt: "2026-08-05",
+  "Mengelola Komunitas Online": {
     skillLevel: "Pemula",
     relatedCareers: ["Community Manager"],
     software: ["Discord", "Notion"],
   },
+  "Prompt Engineering untuk Pemula": {
+    skillLevel: "Pemula",
+    relatedCareers: ["AI Prompt Engineer"],
+    software: ["ChatGPT"],
+  },
+  "Analisis Data dengan Excel": {
+    skillLevel: "Pemula",
+    relatedCareers: ["Data Analyst", "Business Intelligence Analyst"],
+    software: ["Microsoft Excel"],
+  },
 };
 
-export function getCourseMeta(courseId: string): CourseMeta {
-  return COURSE_META[courseId] ?? DEFAULT_COURSE_META;
+export function getCourseMeta(courseTitle: string): CourseMeta {
+  const meta = COURSE_META[courseTitle];
+  return meta ? { ...DEFAULT_COURSE_META, ...meta } : DEFAULT_COURSE_META;
 }
 
 /** Same-category courses first, then anything else, excluding `course` itself. */
-export function getRelatedCourses(course: CourseListing, limit = 2): CourseListing[] {
-  const sameCategory = COURSE_LISTINGS.filter((c) => c.id !== course.id && c.category === course.category);
-  const rest = COURSE_LISTINGS.filter((c) => c.id !== course.id && c.category !== course.category);
+export function getRelatedCourses(course: CourseListing, all: CourseListing[], limit = 2): CourseListing[] {
+  const others = all.filter((c) => c.id !== course.id);
+  const sameCategory = others.filter((c) => c.category === course.category);
+  const rest = others.filter((c) => c.category !== course.category);
   return [...sameCategory, ...rest].slice(0, limit);
 }

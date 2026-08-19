@@ -18,7 +18,13 @@ import { getJobPostings } from "@/lib/api/jobPostings";
 import type { JobPosting } from "@/types/application";
 import KursusFilter from "@/components/kursus/KursusFilter";
 import KursusGrid from "@/components/kursus/KursusGrid";
-import { DEFAULT_FILTERS as DEFAULT_COURSE_FILTERS, COURSE_LISTINGS, buildBelajarKursusLinkDropdown, type CourseFilters } from "@/components/kursus/coursesData";
+import {
+  DEFAULT_FILTERS as DEFAULT_COURSE_FILTERS,
+  buildBelajarKursusLinkDropdown,
+  type CourseFilters,
+  type CourseListing,
+} from "@/components/kursus/coursesData";
+import { getCourses } from "@/lib/api/courses";
 import { inter, plusJakartaSans } from "@/lib/fonts";
 import { getStoredUser, type AuthUser } from "@/lib/api";
 import { getSavedIds } from "@/lib/savedItems";
@@ -52,6 +58,7 @@ export default function DashboardPage() {
   const [jobFilters, setJobFilters] = useState<JobFilters>(DEFAULT_JOB_FILTERS);
   const [courseFilters, setCourseFilters] = useState<CourseFilters>(DEFAULT_COURSE_FILTERS);
   const [allJobs, setAllJobs] = useState<JobPosting[]>([]);
+  const [allCourses, setAllCourses] = useState<CourseListing[]>([]);
   const [isLoadingJobs, setIsLoadingJobs] = useState(true);
   const [jobsError, setJobsError] = useState<string | null>(null);
 
@@ -72,6 +79,14 @@ export default function DashboardPage() {
   useEffect(() => {
     if (!isMounted || !user) return;
     let cancelled = false;
+
+    getCourses()
+      .then((data) => {
+        if (!cancelled) setAllCourses(data);
+      })
+      .catch(() => {
+        // Job errors already surface below; one message is enough.
+      });
 
     getJobPostings()
       .then((data) => {
@@ -96,7 +111,7 @@ export default function DashboardPage() {
   }
 
   const savedJobs = allJobs.filter((job) => savedJobIds.includes(String(job.id)));
-  const savedCourses = COURSE_LISTINGS.filter((course) => savedCourseIds.includes(course.id));
+  const savedCourses = allCourses.filter((course) => savedCourseIds.includes(course.id));
 
   return (
     <div
@@ -157,8 +172,9 @@ export default function DashboardPage() {
           <>
             <KursusFilter filters={courseFilters} onChange={setCourseFilters} />
             <KursusGrid
+              courses={savedCourses}
               filters={courseFilters}
-              items={savedCourses}
+              isLoading={isLoadingJobs}
               onItemToggle={(id, saved) => {
                 if (!saved) setSavedCourseIds((current) => current.filter((savedId) => savedId !== id));
               }}

@@ -20,6 +20,8 @@ import {
 } from "@/components/kursus/coursesData";
 import { COURSE_CATEGORY_BANNER_CONTENT, DEFAULT_COURSE_BANNER_CATEGORY } from "@/components/kursus/courseCategoryContent";
 import { buildCariKerjaLinkDropdown } from "@/components/lowongan/jobsData";
+import { getCourses } from "@/lib/api/courses";
+import type { CourseListing } from "@/components/kursus/coursesData";
 
 function subscribeToSession() {
   return () => {};
@@ -45,6 +47,9 @@ function KursusPageContent() {
     ...DEFAULT_FILTERS,
     category: searchParams.get("category") ?? DEFAULT_FILTERS.category,
   }));
+  const [courses, setCourses] = useState<CourseListing[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => setIsMounted(true), 0);
@@ -56,6 +61,30 @@ function KursusPageContent() {
       router.replace("/login");
     }
   }, [isMounted, user, router]);
+
+  // The catalogue is fetched once; the filter bar narrows it client-side so
+  // switching a pill does not re-request on every keystroke.
+  useEffect(() => {
+    if (!isMounted || !user) return;
+    let cancelled = false;
+
+    getCourses()
+      .then((data) => {
+        if (cancelled) return;
+        setCourses(data);
+        setError(null);
+      })
+      .catch(() => {
+        if (!cancelled) setError("Gagal memuat kursus.");
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isMounted, user]);
 
   if (!isMounted || !user) {
     return null;
@@ -104,7 +133,16 @@ function KursusPageContent() {
         </div>
 
         {/* Grid of courses */}
-        <KursusGrid filters={filters} />
+        <KursusGrid
+          courses={courses}
+          filters={filters}
+          isLoading={isLoading}
+          error={error}
+          emptyState={{
+            title: "Belum ada kursus",
+            subtitle: "Belum ada kursus yang tersedia, atau tidak ada yang cocok dengan filtermu.",
+          }}
+        />
       </main>
     </div>
   );
