@@ -8,10 +8,11 @@ const TABS: { key: DashboardTab; label: string }[] = [
 ];
 
 /**
- * "Pekerjaan / Kursus" pill switcher on `/dashboard`, toggling between the
- * two saved-items grids. Same rounded-pill language as the rest of the
- * listing pages' controls (`JobFilterBar`'s filter pills, `CategoryFilterBar`'s
- * gradient underline) — just laid out as a segmented control.
+ * "Pekerjaan / Kursus" switch on `/dashboard`, toggling between the two
+ * saved-items grids. Same gradient-underline tab treatment as
+ * `CategoryFilterBar`'s category tabs (just centered, and without the
+ * icon/scroll bits since there are only two, fixed options here) — so it
+ * reads as the same tab control elsewhere in the app, not a one-off.
  */
 export default function DashboardTabs({
   active,
@@ -21,7 +22,7 @@ export default function DashboardTabs({
   onChange: (tab: DashboardTab) => void;
 }) {
   return (
-    <div role="tablist" aria-label="Jenis data tersimpan" className="inline-flex items-center gap-1 rounded-full border border-[#e0e0e0] bg-white p-1">
+    <div role="tablist" aria-label="Jenis data tersimpan" className="flex items-center justify-center gap-10 border-b border-[#e0e0e0]">
       {TABS.map(({ key, label }) => {
         const isActive = key === active;
         return (
@@ -31,13 +32,14 @@ export default function DashboardTabs({
             role="tab"
             aria-selected={isActive}
             onClick={() => onChange(key)}
-            className={`rounded-full px-8 py-2.5 text-[13.5px] font-semibold whitespace-nowrap transition-all duration-200 ${
-              isActive
-                ? "bg-gradient-to-r from-[#0C7FF2] to-[#3CD8FF] text-[#fafafa] shadow-sm"
-                : "text-[#0C7FF2] hover:bg-[#f0f9ff]"
+            className={`relative px-1 pb-3 text-[14.5px] font-medium transition-colors duration-200 ${
+              isActive ? "text-[#0C7FF2]" : "text-[#a6a6a6] hover:text-[#0C7FF2]"
             }`}
           >
             {label}
+            {isActive ? (
+              <span className="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-[#0C7FF2] to-[#3CD8FF]" />
+            ) : null}
           </button>
         );
       })}

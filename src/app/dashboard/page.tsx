@@ -76,15 +76,8 @@ export default function DashboardPage() {
         }
       />
 
-      <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-6 px-4 pt-8 pb-12 sm:px-6 lg:px-[120px]">
-        <div>
-          <h1 className="text-[22px] font-bold text-[#12161c]">Dashboard</h1>
-          <p className="mt-1 text-[13.5px] text-[#667085]">Lowongan dan kursus yang sudah kamu simpan.</p>
-        </div>
-
-        <div className="flex justify-center">
-          <DashboardTabs active={tab} onChange={setTab} />
-        </div>
+      <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-6 px-4 pt-6 pb-12 sm:px-6 lg:px-[120px]">
+        <DashboardTabs active={tab} onChange={setTab} />
 
         {tab === "pekerjaan" ? (
           <>
