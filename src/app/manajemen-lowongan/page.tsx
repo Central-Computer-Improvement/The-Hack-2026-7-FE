@@ -22,10 +22,9 @@ import {
 } from "@/components/lowongan/jobsData";
 import { buildBelajarKursusLinkDropdown } from "@/components/kursus/coursesData";
 import { CATEGORY_BANNER_CONTENT, DEFAULT_BANNER_CATEGORY } from "@/components/lowongan/categoryContent";
+import { getRelatedDegrees } from "@/components/lowongan/relatedDegrees";
 import { getJobPostings } from "@/lib/api/jobPostings";
 import type { JobPosting } from "@/types/application";
-
-const RELATED_DEGREES = ["S.Ti", "S.Si", "ST.Ti", "ST.Si", "M.Ti", "M.Si"];
 
 function subscribeToSession() {
   return () => {};
@@ -124,7 +123,10 @@ function ManajemenLowonganPageContent() {
             />
           </div>
           <div className="shrink-0 lg:w-[296px]">
-            <PillInfoCard title="Gelar Terkait" items={RELATED_DEGREES} />
+            <PillInfoCard
+              title="Gelar Terkait"
+              items={getRelatedDegrees(filters.category === ALL_CATEGORY ? undefined : filters.category)}
+            />
           </div>
         </div>
 

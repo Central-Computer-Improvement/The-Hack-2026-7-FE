@@ -1,3 +1,9 @@
+/**
+ * Google sign-in button. There is no OAuth flow behind it yet — the backend
+ * only issues tokens from `/auth/login` — so without an `onClick` it renders
+ * as plainly unavailable instead of looking clickable and doing nothing.
+ * Pass a handler once OAuth exists and it becomes a normal button.
+ */
 export default function GoogleButton({
   label,
   onClick,
@@ -5,11 +11,19 @@ export default function GoogleButton({
   label: string;
   onClick?: () => void;
 }) {
+  const isAvailable = Boolean(onClick);
+
   return (
     <button
       type="button"
       onClick={onClick}
-      className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-[10px] border-[1.5px] border-[#d1d5db] px-5 py-3 text-sm font-semibold text-[#374151] transition-colors hover:bg-[#f9fafb]"
+      disabled={!isAvailable}
+      title={isAvailable ? undefined : "Login dengan Google belum tersedia"}
+      className={`flex w-full items-center justify-center gap-2.5 rounded-[10px] border-[1.5px] border-[#d1d5db] px-5 py-3 text-sm font-semibold transition-colors ${
+        isAvailable
+          ? "cursor-pointer text-[#374151] hover:bg-[#f9fafb]"
+          : "cursor-not-allowed bg-[#f9fafb] text-[#9ca3af]"
+      }`}
     >
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
         <path
@@ -30,6 +44,11 @@ export default function GoogleButton({
         />
       </svg>
       {label}
+      {isAvailable ? null : (
+        <span className="rounded-full bg-[#e5e7eb] px-2 py-0.5 text-[10.5px] font-semibold tracking-wide text-[#667085] uppercase">
+          Segera hadir
+        </span>
+      )}
     </button>
   );
 }
