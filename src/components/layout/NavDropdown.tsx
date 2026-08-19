@@ -2,14 +2,26 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDownIcon } from "./icons";
 
 export type NavDropdownItem = {
   label: string;
-  href: string;
+  /** Either this or `onClick` — `href` navigates, `onClick` runs a handler instead (e.g. picking a category filter in place). */
+  href?: string;
+  onClick?: () => void;
 };
 
-export default function NavDropdown({ label, items }: { label: string; items: NavDropdownItem[] }) {
+export default function NavDropdown({
+  label,
+  items,
+  active = false,
+}: {
+  label: string;
+  items: NavDropdownItem[];
+  /** True while the visitor is already on this dropdown's own page (e.g. "Belajar Kursus" on `/kursus`) — shown as a plain blue label, no gray pill, distinct from the open/hover states below. */
+  active?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -40,8 +52,8 @@ export default function NavDropdown({ label, items }: { label: string; items: Na
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-haspopup="menu"
-        className={`flex items-center gap-1 rounded-lg px-2 py-1.5 text-[14.5px] font-medium whitespace-nowrap transition-colors hover:bg-[#f3f4f6] hover:text-[#0e7490] ${
-          open ? "bg-[#f3f4f6] text-[#0e7490]" : "text-[#374151]"
+        className={`flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[14px] font-medium whitespace-nowrap transition-all duration-150 hover:scale-[1.03] hover:bg-[#f3f4f6] hover:text-[#0A66C2] active:scale-95 ${
+          open ? "bg-[#f3f4f6] text-[#0A66C2]" : active ? "text-[#0A66C2]" : "text-[#333333]"
         }`}
       >
         {label}
@@ -50,24 +62,45 @@ export default function NavDropdown({ label, items }: { label: string; items: Na
         />
       </button>
 
-      {open ? (
-        <div
-          role="menu"
-          className="absolute top-[calc(100%+8px)] left-0 z-50 min-w-[200px] rounded-[12px] border border-[#e5e7eb] bg-white p-1.5 shadow-lg shadow-black/5"
-        >
-          {items.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              role="menuitem"
-              onClick={() => setOpen(false)}
-              className="block rounded-[8px] px-3 py-2 text-[13.5px] font-medium text-[#374151] transition-colors hover:bg-[#f3f4f6] hover:text-[#0e7490]"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </div>
-      ) : null}
+      <AnimatePresence>
+        {open ? (
+          <motion.div
+            role="menu"
+            initial={{ opacity: 0, y: -6, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6, scale: 0.97 }}
+            transition={{ duration: 0.16, ease: "easeOut" }}
+            className="absolute top-[calc(100%+8px)] left-0 z-50 min-w-[200px] origin-top rounded-[12px] border border-[#e5e7eb] bg-white p-1.5 shadow-lg shadow-black/5"
+          >
+            {items.map((item) =>
+              item.onClick ? (
+                <button
+                  key={item.label}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    item.onClick?.();
+                    setOpen(false);
+                  }}
+                  className="block w-full rounded-[8px] px-3 py-2 text-left text-[13.5px] font-medium text-[#374151] transition-colors hover:bg-[#f3f4f6] hover:text-[#0C7FF2]"
+                >
+                  {item.label}
+                </button>
+              ) : (
+                <Link
+                  key={item.label}
+                  href={item.href ?? "#"}
+                  role="menuitem"
+                  onClick={() => setOpen(false)}
+                  className="block rounded-[8px] px-3 py-2 text-[13.5px] font-medium text-[#374151] transition-colors hover:bg-[#f3f4f6] hover:text-[#0C7FF2]"
+                >
+                  {item.label}
+                </Link>
+              ),
+            )}
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }

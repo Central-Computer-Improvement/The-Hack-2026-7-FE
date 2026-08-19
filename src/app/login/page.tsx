@@ -40,7 +40,7 @@ export default function LoginPage() {
       const { token, user } = await login(email, password);
       setToken(token);
       setStoredUser(user);
-      router.push("/homepage");
+      router.push("/manajemen-lowongan");
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         setError("Email atau kata sandi salah. Silakan coba lagi.");
@@ -63,22 +63,22 @@ export default function LoginPage() {
         description="Temukan peluang karir yang tepat untuk fresh graduate, semua dalam satu platform yang praktis dan hemat waktu."
       />
 
-      <div className="flex w-full flex-col justify-center bg-white px-8 py-16 sm:px-16 lg:w-[42%] lg:px-14">
+      <div className="flex w-full flex-col justify-center bg-white px-8 py-8 sm:px-16 lg:w-[42%] lg:px-14">
         <div className="mx-auto w-full max-w-[360px]">
-          <Logo className="auth-fade-up mb-10" />
+          <Logo className="auth-fade-up mb-6" />
 
           <RevealText
             as="h1"
             text="Masuk ke GraduMate"
             delay={60}
             stagger={45}
-            className="mb-2 text-balance text-[30px] leading-[1.2] font-bold text-[#101418]"
+            className="mb-2 text-balance text-[26px] leading-[1.2] font-bold text-[#101418]"
           />
-          <p className="auth-fade-up mb-9 text-[15px] leading-relaxed text-[#667085]" style={{ animationDelay: "260ms" }}>
+          <p className="auth-fade-up mb-6 text-[14px] leading-relaxed text-[#667085]" style={{ animationDelay: "260ms" }}>
             Selamat datang kembali, silakan masukkan detail Anda.
           </p>
 
-          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
             <div className="auth-fade-up" style={{ animationDelay: "320ms" }}>
               <FormField
                 id="email"
@@ -92,7 +92,7 @@ export default function LoginPage() {
               />
             </div>
 
-            <div className="auth-fade-up flex flex-col gap-3" style={{ animationDelay: "380ms" }}>
+            <div className="auth-fade-up flex flex-col gap-2" style={{ animationDelay: "380ms" }}>
               <PasswordField
                 id="password"
                 name="password"
@@ -122,7 +122,7 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <div className="auth-fade-up my-6 flex items-center gap-3" style={{ animationDelay: "500ms" }}>
+          <div className="auth-fade-up my-4 flex items-center gap-3" style={{ animationDelay: "500ms" }}>
             <div className="h-px flex-1 bg-[#e5e7eb]" />
             <div className="text-xs font-medium text-[#9ca3af]">atau</div>
             <div className="h-px flex-1 bg-[#e5e7eb]" />
@@ -133,7 +133,7 @@ export default function LoginPage() {
           </div>
 
           <div
-            className="auth-fade-up mt-6 text-center text-[13.5px] leading-relaxed text-[#6b7280]"
+            className="auth-fade-up mt-4 text-center text-[13.5px] leading-relaxed text-[#6b7280]"
             style={{ animationDelay: "600ms" }}
           >
             Belum punya akun?{" "}

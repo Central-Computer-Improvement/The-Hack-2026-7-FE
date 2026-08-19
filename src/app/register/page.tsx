@@ -74,22 +74,22 @@ export default function RegisterPage() {
         description="Satu akun untuk menjelajahi lowongan kerja terbaik bagi fresh graduate dan memulai langkah awal karirmu di sini."
       />
 
-      <div className="flex w-full flex-col justify-center bg-white px-8 py-16 sm:px-16 lg:w-[42%] lg:px-14">
+      <div className="flex w-full flex-col justify-center bg-white px-8 py-8 sm:px-16 lg:w-[42%] lg:px-14">
         <div className="mx-auto w-full max-w-[360px]">
-          <Logo className="auth-fade-up mb-10" />
+          <Logo className="auth-fade-up mb-5" />
 
           <RevealText
             as="h1"
             text="Daftar ke GraduMate"
             delay={60}
             stagger={45}
-            className="mb-2 text-balance text-[30px] leading-[1.2] font-bold text-[#101418]"
+            className="mb-1 text-balance text-[24px] leading-[1.2] font-bold text-[#101418]"
           />
-          <p className="auth-fade-up mb-9 text-[15px] leading-relaxed text-[#667085]" style={{ animationDelay: "260ms" }}>
+          <p className="auth-fade-up mb-5 text-[14px] leading-relaxed text-[#667085]" style={{ animationDelay: "260ms" }}>
             Buat akun baru untuk mulai mencari peluang karir impianmu.
           </p>
 
-          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
             <div className="auth-fade-up" style={{ animationDelay: "310ms" }}>
               <FormField
                 id="fullName"
@@ -152,7 +152,7 @@ export default function RegisterPage() {
             </button>
           </form>
 
-          <div className="auth-fade-up my-6 flex items-center gap-3" style={{ animationDelay: "550ms" }}>
+          <div className="auth-fade-up my-4 flex items-center gap-3" style={{ animationDelay: "550ms" }}>
             <div className="h-px flex-1 bg-[#e5e7eb]" />
             <div className="text-xs font-medium text-[#9ca3af]">atau</div>
             <div className="h-px flex-1 bg-[#e5e7eb]" />
@@ -163,7 +163,7 @@ export default function RegisterPage() {
           </div>
 
           <div
-            className="auth-fade-up mt-6 text-center text-[13.5px] leading-relaxed text-[#6b7280]"
+            className="auth-fade-up mt-4 text-center text-[13.5px] leading-relaxed text-[#6b7280]"
             style={{ animationDelay: "650ms" }}
           >
             Sudah punya akun?{" "}
