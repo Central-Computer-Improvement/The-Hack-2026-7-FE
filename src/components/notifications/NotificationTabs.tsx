@@ -13,17 +13,17 @@ interface NotificationTabsProps {
 
 export default function NotificationTabs({ active, onChange }: NotificationTabsProps) {
     return (
-        <div className="flex gap-3 rounded-2xl bg-white p-3">
+        <div className="flex gap-2 rounded-2xl bg-white/95 p-2 shadow-sm">
             {TABS.map((tab) => {
                 const isActive = tab.key === active;
                 return (
                     <button
                         key={tab.key}
                         onClick={() => onChange(tab.key)}
-                        className={`flex-1 rounded-full py-3 text-lg font-semibold transition-all
+                        className={`flex-1 rounded-xl py-2.5 text-sm font-semibold transition-all duration-200 active:scale-95 sm:text-base
               ${isActive
-                                ? "bg-gradient-to-r from-sky-400 to-blue-600 text-white shadow-md"
-                                : "bg-sky-100 text-white/90 hover:bg-sky-200"
+                                ? "bg-gradient-to-r from-sky-400 to-blue-600 text-white shadow-md shadow-blue-500/20"
+                                : "text-blue-900/60 hover:bg-sky-50"
                             }`}
                     >
                         {tab.label}

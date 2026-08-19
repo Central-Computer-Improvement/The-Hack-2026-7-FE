@@ -15,6 +15,24 @@ function getInitials(name: string) {
         .toUpperCase();
 }
 
+function ClockIcon() {
+    return (
+        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2}>
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 3" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+    );
+}
+
+function CheckCircleIcon() {
+    return (
+        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2}>
+            <circle cx="12" cy="12" r="9" />
+            <path d="M8.5 12.5l2.5 2.5 4.5-5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+    );
+}
+
 export default function ProfileCard({
     user,
     onRiwayatClick,
@@ -22,7 +40,7 @@ export default function ProfileCard({
 }: ProfileCardProps) {
     return (
         <div className="flex flex-col items-center gap-6 px-6 py-10">
-            <div className="flex h-40 w-40 items-center justify-center overflow-hidden rounded-full bg-white/90 ring-4 ring-white/40">
+            <div className="flex h-36 w-36 items-center justify-center overflow-hidden rounded-full bg-white ring-4 ring-white/60 shadow-lg">
                 {user.avatarUrl ? (
                     <img
                         src={user.avatarUrl}
@@ -36,19 +54,21 @@ export default function ProfileCard({
                 )}
             </div>
 
-            <h2 className="text-2xl font-bold text-gray-900">{user.name}</h2>
+            <h2 className="text-2xl font-bold text-white drop-shadow-sm">{user.name}</h2>
 
             <div className="flex w-full max-w-[260px] flex-col gap-3">
                 <button
                     onClick={onRiwayatClick}
-                    className="rounded-full border border-gray-800 bg-white/90 py-2.5 font-medium text-gray-900 transition hover:bg-white"
+                    className="flex items-center justify-center gap-2 rounded-full bg-white/95 py-2.5 font-medium text-gray-800 shadow-sm transition hover:bg-white hover:shadow-md active:scale-[0.98]"
                 >
+                    <ClockIcon />
                     Riwayat Lamaran
                 </button>
                 <button
                     onClick={onStatusClick}
-                    className="rounded-full border border-gray-800 bg-white/90 py-2.5 font-medium text-gray-900 transition hover:bg-white"
+                    className="flex items-center justify-center gap-2 rounded-full bg-white/95 py-2.5 font-medium text-gray-800 shadow-sm transition hover:bg-white hover:shadow-md active:scale-[0.98]"
                 >
+                    <CheckCircleIcon />
                     Status Lamaran
                 </button>
             </div>
