@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
 import CategoryFilterBar from "@/components/layout/CategoryFilterBar";
@@ -33,7 +33,7 @@ function getServerSnapshot(): AuthUser | null {
 // only lists the real formats.
 const FORMAT_PILLS = FORMAT_OPTIONS.slice(1);
 
-export default function KursusPage() {
+function KursusPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const user = useSyncExternalStore(subscribeToSession, getStoredUser, getServerSnapshot);
@@ -107,5 +107,18 @@ export default function KursusPage() {
         <KursusGrid filters={filters} />
       </main>
     </div>
+  );
+}
+
+/**
+ * useSearchParams() forces a client-side bailout, which Next requires a
+ * Suspense boundary for — without one `next build` fails to prerender this
+ * route entirely.
+ */
+export default function KursusPage() {
+  return (
+    <Suspense fallback={null}>
+      <KursusPageContent />
+    </Suspense>
   );
 }

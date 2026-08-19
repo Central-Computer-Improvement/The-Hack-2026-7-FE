@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
 import CategoryFilterBar from "@/components/layout/CategoryFilterBar";
@@ -35,7 +35,7 @@ function getServerSnapshot(): AuthUser | null {
   return null;
 }
 
-export default function ManajemenLowonganPage() {
+function ManajemenLowonganPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const user = useSyncExternalStore(subscribeToSession, getStoredUser, getServerSnapshot);
@@ -147,5 +147,18 @@ export default function ManajemenLowonganPage() {
         />
       </main>
     </div>
+  );
+}
+
+/**
+ * useSearchParams() forces a client-side bailout, which Next requires a
+ * Suspense boundary for — without one `next build` fails to prerender this
+ * route entirely.
+ */
+export default function ManajemenLowonganPage() {
+  return (
+    <Suspense fallback={null}>
+      <ManajemenLowonganPageContent />
+    </Suspense>
   );
 }
