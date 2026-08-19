@@ -9,8 +9,8 @@ export type PromoBanner = {
 };
 
 const DEFAULT_BANNERS: [PromoBanner, PromoBanner] = [
-  { text: "Baru lulus mau cari kerja?", ctaLabel: "Lamar Sekarang", href: "/jobs" },
-  { text: "Atau mau ningkatin keahlian?", ctaLabel: "Tingkatkan Keahlian", href: "/courses" },
+  { text: "Baru lulus mau cari kerja?", ctaLabel: "Lamar Sekarang", href: "/manajemen-lowongan" },
+  { text: "Atau mau ningkatin keahlian?", ctaLabel: "Tingkatkan Keahlian", href: "/kursus" },
 ];
 
 const bannerVariants = {

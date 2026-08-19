@@ -8,6 +8,8 @@ import HeroSection from "@/components/home/HeroSection";
 import PromoBanners from "@/components/home/PromoBanners";
 import { inter, plusJakartaSans } from "@/lib/fonts";
 import { getStoredUser, type AuthUser } from "@/lib/api";
+import { buildCariKerjaLinkDropdown } from "@/components/lowongan/jobsData";
+import { buildBelajarKursusLinkDropdown } from "@/components/kursus/coursesData";
 
 function subscribeToSession() {
   // The session is only ever written from this same tab (login/register), so
@@ -50,7 +52,11 @@ export default function Homepage() {
     <div
       className={`${inter.variable} ${plusJakartaSans.variable} flex min-h-screen flex-col bg-[#f9fafb] font-[family-name:var(--font-inter)]`}
     >
-      <Navbar user={{ name: user.name }} notificationCount={0} />
+      <Navbar
+        user={{ name: user.name }}
+        notificationCount={0}
+        navDropdowns={[buildCariKerjaLinkDropdown(), buildBelajarKursusLinkDropdown()]}
+      />
       {/* Page-specific: only the job/course listing page needs this, so it's
           composed here rather than baked into Navbar itself. */}
       <CategoryFilterBar />

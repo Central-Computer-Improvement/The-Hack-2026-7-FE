@@ -7,24 +7,18 @@ export type LandingNavDropdown = {
   items: NavDropdownItem[];
 };
 
+// Visitors aren't signed in yet here, so these just point at the real listing
+// pages (which redirect to /login themselves if needed) — no query-param
+// filters, since /manajemen-lowongan and /kursus only seed `category` from
+// the URL, not the other filter dimensions.
 const DEFAULT_DROPDOWNS: LandingNavDropdown[] = [
   {
     label: "Cari Kerja",
-    items: [
-      { label: "Semua Lowongan", href: "/jobs" },
-      { label: "Lowongan Magang", href: "/jobs?type=internship" },
-      { label: "Berdasarkan Lokasi", href: "/jobs?filter=location" },
-      { label: "Perusahaan Terverifikasi", href: "/companies" },
-    ],
+    items: [{ label: "Semua Lowongan", href: "/manajemen-lowongan" }],
   },
   {
     label: "Belajar Kursus",
-    items: [
-      { label: "Semua Kursus", href: "/courses" },
-      { label: "Kursus Gratis", href: "/courses?filter=free" },
-      { label: "Sertifikasi", href: "/courses?filter=certified" },
-      { label: "Kelas Populer", href: "/courses?filter=popular" },
-    ],
+    items: [{ label: "Semua Kursus", href: "/kursus" }],
   },
 ];
 

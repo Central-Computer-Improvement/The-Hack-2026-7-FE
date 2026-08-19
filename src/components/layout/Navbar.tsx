@@ -25,24 +25,21 @@ export type NavDropdownConfig = {
   active?: boolean;
 };
 
+/**
+ * Fallback dropdowns for pages that don't pass their own `navDropdowns` —
+ * just plain links to the two listing pages. Prefer `buildCariKerjaLinkDropdown()`
+ * / `buildBelajarKursusLinkDropdown()` (from `lowongan/jobsData.ts` /
+ * `kursus/coursesData.ts`) where possible instead: those link to the same
+ * pages but with the full category list, so the dropdown is actually useful.
+ */
 export const DEFAULT_NAV_DROPDOWNS: NavDropdownConfig[] = [
   {
     label: "Cari Kerja",
-    items: [
-      { label: "Semua Lowongan", href: "/jobs" },
-      { label: "Lowongan Magang", href: "/jobs?type=internship" },
-      { label: "Berdasarkan Lokasi", href: "/jobs?filter=location" },
-      { label: "Perusahaan Terverifikasi", href: "/companies" },
-    ],
+    items: [{ label: "Semua Lowongan", href: "/manajemen-lowongan" }],
   },
   {
     label: "Belajar Kursus",
-    items: [
-      { label: "Semua Kursus", href: "/courses" },
-      { label: "Kursus Gratis", href: "/courses?filter=free" },
-      { label: "Sertifikasi", href: "/courses?filter=certified" },
-      { label: "Kelas Populer", href: "/courses?filter=popular" },
-    ],
+    items: [{ label: "Semua Kursus", href: "/kursus" }],
   },
 ];
 

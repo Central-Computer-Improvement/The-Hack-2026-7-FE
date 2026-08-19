@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import Navbar, { DEFAULT_NAV_DROPDOWNS } from "@/components/layout/Navbar";
+import Navbar from "@/components/layout/Navbar";
 import CategoryFilterBar from "@/components/layout/CategoryFilterBar";
 import CategoryBanner from "@/components/layout/CategoryBanner";
 import PillInfoCard from "@/components/layout/PillInfoCard";
@@ -17,6 +17,7 @@ import {
   buildCariKerjaDropdown,
   type JobFilters,
 } from "@/components/lowongan/jobsData";
+import { buildBelajarKursusLinkDropdown } from "@/components/kursus/coursesData";
 import { CATEGORY_BANNER_CONTENT, DEFAULT_BANNER_CATEGORY } from "@/components/lowongan/categoryContent";
 
 const RELATED_DEGREES = ["S.Ti", "S.Si", "ST.Ti", "ST.Si", "M.Ti", "M.Si"];
@@ -65,10 +66,7 @@ export default function ManajemenLowonganPage() {
         notificationCount={0}
         navDropdowns={[
           { ...buildCariKerjaDropdown((category) => setFilters((current) => ({ ...current, category }))), active: true },
-          // TODO: swap back to buildBelajarKursusLinkDropdown() (cross-links to
-          // /kursus?category=...) once that page is ready to ship — kept as the
-          // generic default for now so this page doesn't depend on unshipped code.
-          ...DEFAULT_NAV_DROPDOWNS.filter((dropdown) => dropdown.label !== "Cari Kerja"),
+          buildBelajarKursusLinkDropdown(),
         ]}
         onSearch={(query) => setFilters((current) => ({ ...current, navSearch: query }))}
       />
