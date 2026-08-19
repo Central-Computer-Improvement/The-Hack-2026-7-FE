@@ -5,13 +5,12 @@ import { ALL_CATEGORY, ALL_DURATION, ALL_LOCATION, type JobFilters } from "./job
 /**
  * Client-side narrowing on top of whatever the API already filtered.
  *
- * `search`/`location`/`duration` are sent to the backend as query params, so
- * they're normally already applied; they're re-checked here because the grid
- * is also used with a pre-fetched list (the dashboard's saved jobs).
+ * `search`/`category`/`location`/`duration` are sent to the backend as query
+ * params, so they're normally already applied; they're re-checked here because
+ * the grid is also used with a pre-fetched list (the dashboard's saved jobs).
  *
- * `category` and `navSearch` are client-side only — `job_postings` has no
- * category column, so a category is matched as text against the title and
- * description.
+ * `navSearch` is client-side only — it comes from the Navbar's own search box,
+ * which isn't wired to a request.
  */
 function matchesFilters(job: JobPosting, filters: JobFilters) {
   if (filters.duration !== ALL_DURATION && EMPLOYMENT_TYPE_LABEL[job.employment_type] !== filters.duration) {
@@ -21,9 +20,9 @@ function matchesFilters(job: JobPosting, filters: JobFilters) {
     return false;
   }
 
-  const haystack = `${job.title} ${job.description}`.toLowerCase();
+  if (filters.category !== ALL_CATEGORY && job.category !== filters.category) return false;
 
-  if (filters.category !== ALL_CATEGORY && !haystack.includes(filters.category.toLowerCase())) return false;
+  const haystack = `${job.title} ${job.description}`.toLowerCase();
 
   const query = filters.search.trim().toLowerCase();
   if (query && !haystack.includes(query)) return false;

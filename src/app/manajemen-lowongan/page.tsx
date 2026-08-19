@@ -61,15 +61,15 @@ function ManajemenLowonganPageContent() {
     }
   }, [isMounted, user, router]);
 
-  // Refetch whenever a filter the backend understands changes; `category` and
-  // `navSearch` are narrowed client-side in JobGrid instead (no columns for
-  // them), so they deliberately aren't in the dependency list.
+  // Refetch whenever a filter the backend understands changes. Only
+  // `navSearch` is left to JobGrid to narrow client-side.
   useEffect(() => {
     if (!isMounted || !user) return;
     let cancelled = false;
 
     getJobPostings({
       search: filters.search || undefined,
+      category: filters.category === ALL_CATEGORY ? undefined : filters.category,
       location: filters.location === ALL_LOCATION ? undefined : filters.location,
       employment_type: filters.duration === ALL_DURATION ? undefined : toEmploymentType(filters.duration),
     })
@@ -88,7 +88,7 @@ function ManajemenLowonganPageContent() {
     return () => {
       cancelled = true;
     };
-  }, [isMounted, user, filters.search, filters.location, filters.duration]);
+  }, [isMounted, user, filters.search, filters.category, filters.location, filters.duration]);
 
   if (!isMounted || !user) {
     return null;

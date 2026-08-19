@@ -40,8 +40,8 @@ export type JobFilters = {
    * updates this and the other two follow (tab underline moves, pill
    * appears/updates). `ALL_CATEGORY` means "no category selected".
    *
-   * Applied client-side as a text match over title/description: `job_postings`
-   * has no category column, so this can't be a server-side filter yet.
+   * Sent to the API as `?category=` — `job_postings.category` is an indexed
+   * column, so this filters server-side.
    */
   category: string;
   /** Backend `employment_type`, labelled "Tipe" in the UI. */

@@ -14,6 +14,8 @@ export interface JobPosting {
     company_id: number;
     title: string;
     description: string;
+    /** Matches the frontend's category list; null on rows created before the column existed. */
+    category: string | null;
     location: string;
     /** Laravel serializes `decimal:2` as a string, e.g. "4500000.00". */
     salary: string;

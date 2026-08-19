@@ -12,19 +12,21 @@ interface Paginated<T> {
 
 export interface JobPostingQuery {
     search?: string;
+    category?: string;
     location?: string;
     employment_type?: EmploymentType;
 }
 
 /**
  * Public listing — `GET /job-postings` sits outside the jwt middleware group,
- * so this works logged out too. Only `search`, `location` and
- * `employment_type` are honoured; the backend has no category or work-mode
- * columns to filter on.
+ * so this works logged out too. `search`, `category`, `location` and
+ * `employment_type` all filter server-side; there is still no work-mode
+ * column to filter on.
  */
 export async function getJobPostings(query: JobPostingQuery = {}): Promise<JobPosting[]> {
     const params = new URLSearchParams();
     if (query.search?.trim()) params.set("search", query.search.trim());
+    if (query.category) params.set("category", query.category);
     if (query.location) params.set("location", query.location);
     if (query.employment_type) params.set("employment_type", query.employment_type);
 

@@ -3,30 +3,6 @@ import Image from "next/image";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import JobCard, { type JobRecommendation } from "./JobCard";
 
-const DEFAULT_RECOMMENDATIONS: JobRecommendation[] = [
-  {
-    title: "Inazuma Corp",
-    description: "Perusahaan Teknologi Terdepan",
-    salary: "USD 3.500 / bln",
-    schedule: "09:00 - 17:00",
-    imageSrc: "/images/Inazuma Crop.jpg",
-  },
-  {
-    title: "Hu Tao",
-    description: "Direktur Wangsheng Funeral Parlor",
-    salary: "USD 2.800 / bln",
-    schedule: "24 Jam",
-    imageSrc: "/images/HuTao.jpg",
-  },
-  {
-    title: "Ruin Golem",
-    description: "Benerin Ruin Guard",
-    salary: "USD 5.000 / hr",
-    schedule: "24 Jam",
-    imageSrc: "/images/Ruin Golem.png",
-  },
-];
-
 /** Stagger container for the job-card row. */
 const cardRowVariants = {
   hidden: {},
@@ -84,7 +60,9 @@ export default function HeroSection({
   heading = "Cari, Lamar, Mulai Kerja",
   description = "Jelajahi peluang kerja yang sesuai dengan keahlianmu di sini!",
   recommendationsLabel = "Rekomendasi Karir Sesuai Profil",
-  recommendations = DEFAULT_RECOMMENDATIONS,
+  recommendations,
+  isLoadingRecommendations = false,
+  recommendationHint,
   quote = "Kerja keras adalah kunci untuk mencapai impianmu.",
   quoteAttribution = "Anonim",
   className = "",
@@ -92,7 +70,10 @@ export default function HeroSection({
   heading?: string;
   description?: string;
   recommendationsLabel?: string;
-  recommendations?: JobRecommendation[];
+  recommendations: JobRecommendation[];
+  isLoadingRecommendations?: boolean;
+  /** Shown under the heading when the list is not actually personalised yet. */
+  recommendationHint?: string;
   quote?: string;
   quoteAttribution?: string;
   className?: string;
@@ -129,17 +110,36 @@ export default function HeroSection({
           >
             {recommendationsLabel}
           </motion.h2>
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={cardRowVariants}
-            className="relative z-10 mt-3 flex flex-col gap-4 sm:flex-row lg:-mr-[60px] lg:-mb-[60px]"
-          >
-            {recommendations.map((item) => (
-              <AnimatedJobCard key={item.title} item={item} />
-            ))}
-          </motion.div>
+          {recommendationHint ? (
+            <p className="mt-1 text-[12.5px] text-[#667085]">{recommendationHint}</p>
+          ) : null}
+
+          {isLoadingRecommendations ? (
+            <div className="relative z-10 mt-3 flex flex-col gap-4 sm:flex-row lg:-mr-[60px] lg:-mb-[60px]">
+              {[...Array(3)].map((_, i) => (
+                <div key={i} className="h-[280px] flex-1 animate-pulse rounded-lg bg-[#f3f4f6]" />
+              ))}
+            </div>
+          ) : recommendations.length === 0 ? (
+            <div className="relative z-10 mt-3 rounded-lg border border-dashed border-[#d1d5db] bg-[#f9fafb] px-5 py-8 text-center">
+              <p className="text-[14px] font-semibold text-[#374151]">Belum ada lowongan untuk direkomendasikan</p>
+              <p className="mt-1 text-[13px] text-[#9ca3af]">
+                Lowongan baru akan muncul di sini begitu perusahaan memasangnya.
+              </p>
+            </div>
+          ) : (
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              variants={cardRowVariants}
+              className="relative z-10 mt-3 flex flex-col gap-4 sm:flex-row lg:-mr-[60px] lg:-mb-[60px]"
+            >
+              {recommendations.map((item) => (
+                <AnimatedJobCard key={item.id ?? item.title} item={item} />
+              ))}
+            </motion.div>
+          )}
         </div>
 
         <div
