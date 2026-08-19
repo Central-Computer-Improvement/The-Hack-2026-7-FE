@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { SearchIcon, ChevronDownIcon } from "../layout/icons";
 import {
   ALL_CATEGORY,
@@ -133,12 +134,18 @@ export default function JobFilterBar({
         </div>
 
         {/* Filter Pills — only the ones added via "+" */}
-        {FIELD_ORDER.filter((key) => activeKeys.includes(key)).map((key) => {
+        <AnimatePresence initial={false}>
+          {FIELD_ORDER.filter((key) => activeKeys.includes(key)).map((key) => {
           const config = FIELD_CONFIG[key];
           const isOpen = openKey === key;
           return (
-            <div
+            <motion.div
               key={key}
+              layout
+              initial={{ opacity: 0, scale: 0.4 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.4 }}
+              transition={{ type: "spring", stiffness: 500, damping: 15, mass: 0.6 }}
               className="relative flex h-[38px] items-center gap-1 rounded-full bg-[#38bdf8] py-0 pr-2 pl-4 text-[12px] leading-[15px] font-semibold text-[#fafafa]"
             >
               <button
@@ -193,9 +200,10 @@ export default function JobFilterBar({
                   })}
                 </div>
               ) : null}
-            </div>
+            </motion.div>
           );
-        })}
+          })}
+        </AnimatePresence>
       </div>
 
       {/* Search Input */}
