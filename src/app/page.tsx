@@ -40,7 +40,7 @@ export default function LandingPage() {
 
   return (
     <div
-      className={`${inter.variable} ${plusJakartaSans.variable} flex min-h-screen flex-col bg-[#f9fafb] font-[family-name:var(--font-inter)]`}
+      className={`${inter.variable} ${plusJakartaSans.variable} flex min-h-screen flex-col overflow-x-hidden bg-[#f9fafb] font-[family-name:var(--font-inter)]`}
     >
       <LandingNavbar />
 
